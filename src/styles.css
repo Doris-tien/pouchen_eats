@@ -1,1 +1,35 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --bg: #f4f5f7;
+  --card: #ffffff;
+  --border: #e4e6ea;
+  --muted: #6b7280;
+  --accent: #1e5eb8;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101318;
+    --card: #1a1f27;
+    --border: #2a3140;
+    --muted: #9aa3b2;
+    --accent: #6ea8ff;
+    color-scheme: dark;
+  }
+}
+
+* { -webkit-tap-highlight-color: transparent; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: #1c1e21;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans TC', 'PingFang TC',
+    'Microsoft JhengHei', sans-serif;
+  font-size: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  body { color: #e7eaf0; }
+}

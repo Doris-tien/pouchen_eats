@@ -1,0 +1,7 @@
+{
+  "/api": {
+    "target": "https://把這裡換成你的服務網址.onrender.com",
+    "secure": true,
+    "changeOrigin": true
+  }
+}
