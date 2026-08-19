@@ -35,7 +35,7 @@ import { StoreListItem } from '../../core/types';
       }
     </div>
 
-    <p class="count">共 {{ total() }} 家</p>
+    <p class="count">共 {{ total() }} 家{{ items().length < total() ? '（已顯示 ' + items().length + '）' : '' }}</p>
 
     <div class="grid">
       @for (s of items(); track s.id) {
@@ -51,6 +51,9 @@ import { StoreListItem } from '../../core/types';
     </div>
 
     @if (loading()) { <p class="loading">載入中…</p> }
+    @if (!loading() && items().length < total()) {
+      <button class="more" (click)="loadMore()">載入更多（剩 {{ total() - items().length }} 家）</button>
+    }
     <div #sentinel class="sentinel"></div>
   `,
   styles: `
@@ -76,6 +79,8 @@ import { StoreListItem } from '../../core/types';
     h3 { margin: 0 0 4px; font-size: 1.05rem; }
     .addr, .tel { margin: 2px 0; color: var(--muted); font-size: .85rem; }
     .empty, .loading { text-align: center; color: var(--muted); padding: 32px 0; }
+    .more { display: block; margin: 20px auto; padding: 10px 24px; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--card); color: var(--accent); font-size: .95rem; cursor: pointer; }
     .sentinel { height: 1px; }
   `,
 })
@@ -103,11 +108,21 @@ export class StoreListComponent implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     this.io = new IntersectionObserver(entries => {
       if (entries[0]?.isIntersecting) this.loadMore();
-    }, { rootMargin: '400px' });
+    }, { rootMargin: '600px' });
     if (this.sentinel) this.io.observe(this.sentinel.nativeElement);
   }
 
   ngOnDestroy(): void { this.io?.disconnect(); }
+
+  /** 載入後若哨兵仍在畫面內，繼續補載（IntersectionObserver 不會對「持續可見」重複觸發）*/
+  private continueIfVisible(): void {
+    setTimeout(() => {
+      if (!this.sentinel || this.loading()) return;
+      if (this.page > this.pages) return;
+      const rect = this.sentinel.nativeElement.getBoundingClientRect();
+      if (rect.top < window.innerHeight + 600) this.loadMore();
+    }, 0);
+  }
 
   onKeyword(v: string): void { this.keyword.set(v); this.kw$.next(v); }
   setCategory(c: string): void { this.category.set(c); this.reload(); }
@@ -119,7 +134,7 @@ export class StoreListComponent implements AfterViewInit, OnDestroy {
     this.loadMore(true);
   }
 
-  private loadMore(reset = false): void {
+  loadMore(reset = false): void {
     if (this.loading() || (!reset && this.page > this.pages)) return;
     this.loading.set(true);
     this.stores.list({
@@ -132,6 +147,7 @@ export class StoreListComponent implements AfterViewInit, OnDestroy {
         this.pages = res.pages;
         this.page++;
         this.loading.set(false);
+        this.continueIfVisible();
       },
       error: () => this.loading.set(false),
     });
