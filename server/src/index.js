@@ -3,9 +3,12 @@ const express = require('express');
 const cors = require('cors');
 const { router: authRouter, requireAuth } = require('./auth');
 const storesRouter = require('./stores');
+const adminRouter = require('./admin');
 
 const app = express();
-app.set('trust proxy', 1); // Cloud Run 前有 proxy
+app.set('trust proxy', 1); // Cloud Run / Render 前有 proxy
+// admin 匯入要吃大 body（整包 480 家 JSON），先掛、用自己的 parser
+app.use('/api/admin', express.json({ limit: '5mb' }), adminRouter);
 app.use(express.json({ limit: '100kb' }));
 
 // 同網域（Hosting rewrite）其實不需要 CORS；保留白名單供本機開發

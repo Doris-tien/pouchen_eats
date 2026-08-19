@@ -1,0 +1,54 @@
+#!/usr/bin/env node
+/**
+ * 遠端 seed：把 data/stores.raw.json（+ 選配 users.csv）用 HTTPS 送到跳板 API，
+ * 由 API 寫入 Atlas。全程走 443，不受公司防火牆 27017 封鎖影響。
+ *
+ * 用法：
+ *   SEED_KEY='Render上設定的JWT_SECRET' node src/seed-remote.js [API網址]
+ *   （API 網址預設 https://pouchen-eats.onrender.com）
+ *   users.csv 放在專案根目錄，格式：empNo,name[,role]，會一併匯入
+ */
+const fs = require('fs');
+const path = require('path');
+
+const API = process.argv[2] || 'https://pouchen-eats.onrender.com';
+const KEY = process.env.SEED_KEY;
+if (!KEY) { console.error('請設定 SEED_KEY（= Render 上的 JWT_SECRET）'); process.exit(1); }
+
+const RAW = path.join(__dirname, '..', '..', 'data', 'stores.raw.json');
+const USERS = path.join(__dirname, '..', '..', 'users.csv');
+
+(async () => {
+  const stores = JSON.parse(fs.readFileSync(RAW, 'utf8'));
+
+  // 若本機已有轉好的圖，順便掛上 images 路徑
+  const imgRoot = path.join(__dirname, '..', '..', 'public', 'assets', 'img');
+  if (fs.existsSync(imgRoot)) {
+    for (const s of Object.values(stores)) {
+      const dir = path.join(imgRoot, String(s.id));
+      if (fs.existsSync(dir)) s.images = fs.readdirSync(dir).sort().map(f => `/assets/img/${s.id}/${f}`);
+    }
+  }
+
+  let users;
+  if (fs.existsSync(USERS)) {
+    users = fs.readFileSync(USERS, 'utf8').split('\n').map(l => l.trim()).filter(Boolean)
+      .map(l => { const [empNo, name, role] = l.split(',').map(x => (x || '').trim()); return { empNo, name, role }; })
+      .filter(u => u.empNo && u.empNo !== 'empNo');
+  }
+
+  console.log(`送出 ${Object.keys(stores).length} 家商店${users ? `、${users.length} 位使用者` : ''} → ${API}`);
+  console.log('（免費方案若在休眠，喚醒可能要等 30-60 秒…）');
+
+  const r = await fetch(API + '/api/admin/seed', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-seed-key': KEY },
+    body: JSON.stringify({ stores, users }),
+  });
+  const out = await r.json().catch(() => ({}));
+  if (!r.ok) { console.error('失敗:', r.status, out); process.exit(1); }
+  console.log('完成:', out);
+
+  const s = await fetch(API + '/api/admin/stats', { headers: { 'x-seed-key': KEY } });
+  console.log('資料庫現況:', await s.json());
+})();
