@@ -1,25 +1,24 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, inject, signal } from '@angular/core';
-import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Subject, debounceTime } from 'rxjs';
 import { StoresService } from '../../core/stores.service';
-import { StoreListItem } from '../../core/types';
+import { Meta, StoreListItem } from '../../core/types';
 
 @Component({
   selector: 'app-store-list',
   standalone: true,
-  imports: [FormsModule, RouterLink, AsyncPipe],
+  imports: [FormsModule, RouterLink],
   template: `
     <div class="filters">
       <input class="search" type="search" placeholder="搜尋店名、地址、優惠…"
              [ngModel]="keyword()" (ngModelChange)="onKeyword($event)" />
 
-      @if (stores.meta$ | async; as meta) {
+      @if (meta(); as m) {
         <div class="chips" role="tablist">
           <button class="chip" [class.on]="!category()" (click)="setCategory('')">全部</button>
-          @for (c of meta.categories; track c.name) {
-            @if (c.count > 0) {
+          @for (c of m.categories; track c.name) {
+            @if (c.count > 0 || category() === c.name) {
               <button class="chip" [class.on]="category() === c.name" (click)="setCategory(c.name)">
                 {{ c.name }}<span class="n">{{ c.count }}</span>
               </button>
@@ -28,7 +27,7 @@ import { StoreListItem } from '../../core/types';
         </div>
         <select [ngModel]="district()" (ngModelChange)="setDistrict($event)">
           <option value="">全部行政區</option>
-          @for (d of meta.districts; track d.name) {
+          @for (d of m.districts; track d.name) {
             <option [value]="d.name">{{ d.name }}（{{ d.count }}）</option>
           }
         </select>
@@ -88,6 +87,7 @@ export class StoreListComponent implements AfterViewInit, OnDestroy {
   readonly stores = inject(StoresService);
 
   items = signal<StoreListItem[]>([]);
+  meta = signal<Meta | null>(null);
   total = signal(0);
   loading = signal(false);
   category = signal('');
@@ -101,8 +101,14 @@ export class StoreListComponent implements AfterViewInit, OnDestroy {
   @ViewChild('sentinel') sentinel?: ElementRef<HTMLElement>;
 
   constructor() {
-    this.kw$.pipe(debounceTime(300)).subscribe(() => this.reload());
+    this.kw$.pipe(debounceTime(300)).subscribe(() => { this.reload(); this.loadMeta(); });
     this.reload();
+    this.loadMeta();
+  }
+
+  private loadMeta(): void {
+    this.stores.meta({ category: this.category(), district: this.district(), keyword: this.keyword().trim() })
+      .subscribe({ next: m => this.meta.set(m), error: () => {} });
   }
 
   ngAfterViewInit(): void {
@@ -125,8 +131,8 @@ export class StoreListComponent implements AfterViewInit, OnDestroy {
   }
 
   onKeyword(v: string): void { this.keyword.set(v); this.kw$.next(v); }
-  setCategory(c: string): void { this.category.set(c); this.reload(); }
-  setDistrict(d: string): void { this.district.set(d); this.reload(); }
+  setCategory(c: string): void { this.category.set(c); this.reload(); this.loadMeta(); }
+  setDistrict(d: string): void { this.district.set(d); this.reload(); this.loadMeta(); }
 
   private reload(): void {
     this.page = 1; this.pages = 1;

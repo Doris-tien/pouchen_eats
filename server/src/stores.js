@@ -5,6 +5,15 @@ const { getDb } = require('./db');
 const router = express.Router();
 const CATEGORIES = ['食品餐飲','衣著配件','住屋居家','行車運輸','育才學術','樂在休閒','醫療保健','百貨購物','資訊通信','其他'];
 
+// 跳脫 regex 特殊字元，避免使用者輸入 ( * ? [ 等造成查詢錯誤
+const escRe = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function keywordClause(keyword) {
+  const kw = String(keyword || '').trim().slice(0, 50);
+  if (!kw) return null;
+  const rx = { $regex: escRe(kw), $options: 'i' };
+  return { $or: [{ name: rx }, { discount: rx }, { address: rx }, { description: rx }] };
+}
+
 // GET /api/stores?category=&district=&keyword=&page=1&limit=20
 router.get('/', async (req, res) => {
   const db = await getDb();
@@ -15,14 +24,8 @@ router.get('/', async (req, res) => {
   const q = { active: { $ne: false } };
   if (category && CATEGORIES.includes(category)) q.category = category;
   if (district) q.district = district;
-  if (keyword) {
-    const kw = String(keyword).trim().slice(0, 50);
-    q.$or = [
-      { name: { $regex: kw, $options: 'i' } },
-      { discount: { $regex: kw, $options: 'i' } },
-      { address: { $regex: kw, $options: 'i' } },
-    ];
-  }
+  const kwc = keywordClause(keyword);
+  if (kwc) Object.assign(q, kwc);
   const col = db.collection('stores');
   const [items, total] = await Promise.all([
     col.find(q).project({ _id: 0, discount: 0, description: 0 })
@@ -32,17 +35,31 @@ router.get('/', async (req, res) => {
   res.json({ items, total, page, pages: Math.ceil(total / limit) });
 });
 
-// GET /api/stores/meta —— 類別/行政區清單與數量
+// GET /api/stores/meta?category=&district=&keyword= —— 連動計數（faceted）
+// 類別數量：套用「行政區+關鍵字」（排除類別本身維度）
+// 行政區數量：套用「類別+關鍵字」（排除行政區本身維度）
 router.get('/meta', async (req, res) => {
   const db = await getDb();
   const col = db.collection('stores');
+  const { category, district, keyword } = req.query;
+  const base = { active: { $ne: false } };
+  const kwc = keywordClause(keyword);
+
+  const catMatch = { ...base };
+  if (district) catMatch.district = district;
+  if (kwc) Object.assign(catMatch, kwc);
+
+  const distMatch = { ...base };
+  if (category && CATEGORIES.includes(category)) distMatch.category = category;
+  if (kwc) Object.assign(distMatch, kwc);
+
   const [byCat, byDist] = await Promise.all([
-    col.aggregate([{ $match: { active: { $ne: false } } }, { $group: { _id: '$category', n: { $sum: 1 } } }]).toArray(),
-    col.aggregate([{ $match: { active: { $ne: false } } }, { $group: { _id: '$district', n: { $sum: 1 } } }, { $sort: { n: -1 } }]).toArray(),
+    col.aggregate([{ $match: catMatch }, { $group: { _id: '$category', n: { $sum: 1 } } }]).toArray(),
+    col.aggregate([{ $match: distMatch }, { $group: { _id: '$district', n: { $sum: 1 } } }, { $sort: { n: -1 } }]).toArray(),
   ]);
   res.json({
     categories: CATEGORIES.map(c => ({ name: c, count: byCat.find(x => x._id === c)?.n || 0 })),
-    districts: byDist.map(d => ({ name: d._id, count: d.n })),
+    districts: byDist.filter(d => d._id).map(d => ({ name: d._id, count: d.n })),
   });
 });
 
