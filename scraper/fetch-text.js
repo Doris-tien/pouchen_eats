@@ -15,6 +15,7 @@ const path = require('path');
 const BASE = 'https://pouchen.benefit.com.tw';
 const COOKIE = process.env.PE_COOKIE;
 const DATA = path.join(__dirname, '..', 'data', 'stores.raw.json');
+const FILES_DIR = path.join(__dirname, '..', 'files');
 const TEXT_VERSION = 3;
 
 if (!COOKIE) { console.error('請設定 PE_COOKIE'); process.exit(1); }
@@ -39,6 +40,11 @@ async function req(url, attempt = 1) {
   }
 }
 
+function parseInfo(txt) {
+  const g = l => { const m = txt.match(new RegExp(l + '\\s*[:：]\\s*([^\\n]+)')); return m ? m[1].trim() : ''; };
+  return { address: g('店家地址'), phone: g('店家電話'), website: g('店家網址').split('?')[0], contract: g('合約期間') };
+}
+
 function parse(html) {
   // 1. 移除註解與 script/style（評價元件在註解裡）
   let h = html.replace(/<!--[\s\S]*?-->/g, '')
@@ -60,7 +66,9 @@ function parse(html) {
   const dm = txt.match(/◎折扣內容\n?([\s\S]*?)(◎優惠附件|◎商店說明|分享文|回上一頁|$)/);
   const ds = txt.match(/◎商店說明\n?([\s\S]*?)(分享文|回上一頁|$)/);
   const clean = t => (t || '').replace(/\n{3,}/g, '\n\n').trim();
-  return { discount: clean(dm && dm[1]), description: clean(ds && ds[1]) };
+  // 附件簽章連結（供後續下載）
+  const attUrls = [...new Set([...html.matchAll(/https?:\/\/mgr\.benefit\.com\.tw\/store\/redirect\.php\?[^"'\s]+/g)].map(m => m[0].replace(/&amp;/g, '&')))];
+  return { discount: clean(dm && dm[1]), description: clean(ds && ds[1]), attUrls, ...parseInfo(txt) };
 }
 
 (async () => {
@@ -75,9 +83,35 @@ function parse(html) {
     let html;
     try { html = await req(url); } catch (e) { console.log(`[${n}/${todo.length}] ${id} 失敗: ${e.message}`); continue; }
     if (html.length < 1000) { console.log(`[${n}/${todo.length}] ${id} 回應異常，略過（可能需要重新登入拿 cookie）`); continue; }
-    const { discount, description } = parse(html);
-    s.discount = discount;
-    s.description = description;
+    const det = parse(html);
+    s.discount = det.discount;
+    s.description = det.description;
+    // 補齊基本欄位（新加入的店家原本只有骨架）
+    if (det.address) s.address = det.address;
+    if (det.phone) s.phone = det.phone;
+    if (det.website) s.website = det.website;
+    if (det.contract) s.contract = det.contract;
+
+    // 下載附件（簽章連結會過期，即抓即存）
+    if (det.attUrls.length) {
+      const dir = path.join(FILES_DIR, id);
+      fs.mkdirSync(dir, { recursive: true });
+      s.att = s.att || [];
+      for (const u of det.attUrls) {
+        const fname = decodeURIComponent((u.match(/file=([^&]+)/) || [])[1] || ('att_' + Date.now()));
+        const fp = path.join(dir, fname);
+        if (fs.existsSync(fp) && fs.statSync(fp).size > 0) continue;
+        await sleep(800);
+        try {
+          const r = await fetch(u, { headers: { Cookie: COOKIE, 'User-Agent': 'Mozilla/5.0' } });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const buf = Buffer.from(await r.arrayBuffer());
+          fs.writeFileSync(fp, buf);
+          if (!s.att.some(x => x.file === fname)) s.att.push({ label: '優惠附件', file: fname });
+          console.log(`    ⬇ ${fname} (${Math.round(buf.length / 1024)} KB)`);
+        } catch (e) { console.log(`    附件失敗 ${fname}: ${e.message}`); }
+      }
+    }
     s._t = TEXT_VERSION;
     ok++;
     if (n % 20 === 0 || n === todo.length) {

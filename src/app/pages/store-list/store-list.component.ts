@@ -112,23 +112,14 @@ export class StoreListComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    // 捲到接近底部才載下一批（一次 30 筆），不自動連續補載
     this.io = new IntersectionObserver(entries => {
       if (entries[0]?.isIntersecting) this.loadMore();
-    }, { rootMargin: '600px' });
+    }, { rootMargin: '200px' });
     if (this.sentinel) this.io.observe(this.sentinel.nativeElement);
   }
 
   ngOnDestroy(): void { this.io?.disconnect(); }
-
-  /** 載入後若哨兵仍在畫面內，繼續補載（IntersectionObserver 不會對「持續可見」重複觸發）*/
-  private continueIfVisible(): void {
-    setTimeout(() => {
-      if (!this.sentinel || this.loading()) return;
-      if (this.page > this.pages) return;
-      const rect = this.sentinel.nativeElement.getBoundingClientRect();
-      if (rect.top < window.innerHeight + 600) this.loadMore();
-    }, 0);
-  }
 
   onKeyword(v: string): void { this.keyword.set(v); this.kw$.next(v); }
   setCategory(c: string): void { this.category.set(c); this.reload(); this.loadMeta(); }
@@ -145,7 +136,7 @@ export class StoreListComponent implements AfterViewInit, OnDestroy {
     this.loading.set(true);
     this.stores.list({
       category: this.category(), district: this.district(),
-      keyword: this.keyword().trim(), page: this.page, limit: 20,
+      keyword: this.keyword().trim(), page: this.page, limit: 30,
     }).subscribe({
       next: res => {
         this.items.update(cur => [...cur, ...res.items]);
@@ -153,7 +144,6 @@ export class StoreListComponent implements AfterViewInit, OnDestroy {
         this.pages = res.pages;
         this.page++;
         this.loading.set(false);
-        this.continueIfVisible();
       },
       error: () => this.loading.set(false),
     });
