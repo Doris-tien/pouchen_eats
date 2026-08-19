@@ -11,9 +11,15 @@ app.set('trust proxy', 1); // Cloud Run / Render 前有 proxy
 app.use('/api/admin', express.json({ limit: '5mb' }), adminRouter);
 app.use(express.json({ limit: '100kb' }));
 
-// 同網域（Hosting rewrite）其實不需要 CORS；保留白名單供本機開發
-const allowed = (process.env.CORS_ORIGINS || 'http://localhost:4200').split(',');
-app.use(cors({ origin: (o, cb) => cb(null, !o || allowed.includes(o)) }));
+// 前端在 Firebase Hosting、後端在 Render（跨網域）→ 放行 localhost + *.web.app / *.firebaseapp.com + 自訂白名單
+const allowed = (process.env.CORS_ORIGINS || 'http://localhost:4200').split(',').filter(Boolean);
+app.use(cors({
+  origin: (o, cb) => {
+    if (!o) return cb(null, true); // 同源或非瀏覽器請求
+    const ok = allowed.includes(o) || /^https:\/\/[a-z0-9-]+\.(web\.app|firebaseapp\.com)$/.test(o);
+    cb(null, ok);
+  },
+}));
 
 app.get('/api/health', (req, res) => res.json({ ok: true, ts: Date.now() }));
 app.use('/api/auth', authRouter);

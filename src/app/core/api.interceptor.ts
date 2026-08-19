@@ -14,8 +14,9 @@ export const apiInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const wake = inject(WakeService);
 
+  const isApi = req.url.includes('/api/'); // 相對(dev)或絕對(prod Render)都涵蓋
   let r = req;
-  if (req.url.startsWith('/api') && auth.token) {
+  if (isApi && auth.token) {
     r = req.clone({ setHeaders: { Authorization: `Bearer ${auth.token}` } });
   }
 

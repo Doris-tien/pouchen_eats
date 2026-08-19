@@ -16,7 +16,11 @@ const USERS = path.join(__dirname, '..', '..', 'users.csv');
   if (fs.existsSync(imgRoot)) {
     for (const s of Object.values(raw)) {
       const dir = path.join(imgRoot, String(s.id));
-      if (fs.existsSync(dir)) s.images = fs.readdirSync(dir).sort().map(f => `/assets/img/${s.id}/${f}`);
+      if (!fs.existsSync(dir)) continue;
+      let imgs = fs.readdirSync(dir).sort();
+      // 已有折扣文字的店，不重複顯示「文字轉圖」版（內容相同）
+      if (s.discount) imgs = imgs.filter(f => !f.includes('inline-text_to_image'));
+      s.images = imgs.map(f => `/assets/img/${s.id}/${f}`);
     }
   }
 

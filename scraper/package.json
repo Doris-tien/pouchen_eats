@@ -1,0 +1,16 @@
+{
+  "name": "scraper",
+  "version": "1.0.0",
+  "description": "- `scrape.js`：附件下載 + 明細補爬（Node 18+，零相依）。 - 輸入資料 `../data/stores.raw.json`：由 Claude 透過瀏覽器爬取匯出（480 家台中市商店）。",
+  "main": "convert.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "sharp": "^0.35.3"
+  }
+}

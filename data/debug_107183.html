@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="HandheldFriendly" content="true" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="format-detection" content="telephone=no">
+    <!-- ICO -->
+    <link rel="icon" href="images/icon/favicon.png" type="image/x-icon" />
+    <!-- font-awesome_css -->
+    <link href="css/font-awesome.css" rel="stylesheet" />
+    <!-- bootstrap -->
+    <link href="css/bootstrap.min.css" rel="stylesheet" />
+    <!-- 內頁css -->
+    <link rel="stylesheet" href="css/prj_reset.css" />
+    <link rel="stylesheet" href="css/basic_style.css" />
+    <link rel="stylesheet" href="css/obj_style.css" />
+    <!-- ---------------------------------------- -->
+    <title>寶成國際集團</title>
+    <!-- ---------------------------------------- -->
+</head>
+
+<body>
+    <header class="pc_header">
+        <div class="top_bar">
+            <div class="container cfx">
+                <div class="left_box">
+                    <p class="greeting">Hi <span class="username">田雅奇</span></p>
+                </div>
+                <div class="right_box">
+                    <a class="icon_btn" href="http://welfare.pouchen.com/website/notify_message">
+                        <i class="envelope">
+                            <img src="images/svg/envelope.svg" alt="envelope" />
+                        </i>
+                    </a>
+                    <a class="icon_btn" href="collection.php">
+                        <i class="love">
+                            <img src="images/svg/heart.svg" alt="heart" />
+                        </i>
+                    </a>
+                    <a class="icon_btn" href="/logout.php">
+                        <i class="logout">
+                            <img src="images/svg/logout.svg" alt="logout" />
+                        </i>
+                    </a>
+                    <!-- <a class="icon_btn" href="/website_community/pouchen_send">
+                        <i class="login">
+                            <img src="images/icon/avator.png" alt="login" />
+                        </i>
+                    </a> -->
+                </div>
+            </div>
+        </div>
+        <div class="meun_block">
+            <div class="container cfx">
+                <div class="logo_block">
+                    <a href="http://welfare.pouchen.com/" class="logo">
+                        <img src="images/icon/logo.png" alt="logo" />
+                    </a>
+                </div>
+                <div class="hd_menu_list">
+                    <p class="greeting mobile_show">Hi <span class="username">田雅奇</span></span></p>
+                    
+                    <!-- 寶成福利 -->
+                    <div class="dropdown d-inline-block">
+                        <a href="http://welfare.pouchen.com/website/benefit_list" class="menu_link  benefit_url"
+                            id="dropdown_menu_1">寶成福利</a>
+                        <!-- <div class="dropdown-menu rounded-0 p-0" aria-labelledby="dropdown_menu_1">
+                            <a class="dropdown-item m-0 " href="/website/benefit_list">福利項目</a>
+                            <hr class="my-0" />
+                            <a class="dropdown-item m-0" href="/website/year_plan">年度計畫</a>
+                            <hr class="my-0" />
+                            <a class="dropdown-item m-0" href="/website/benefit_download">下載專區</a>
+                        </div> -->
+                    </div>
+                    <!-- 主題館 -->
+                    <i class="fa fa-yelp"></i>
+                    <div class="dropdown d-inline-block">
+                        <a href="http://welfare.pouchen.com/website/activity_list" class="menu_link benefit_url"
+                            id="dropdown_menu_1">主題館</a>
+                        <!-- <div class="dropdown-menu rounded-0 p-0" aria-labelledby="dropdown_menu_1">
+                            <a class="dropdown-item m-0" href="/website/activity_list">活動專區</a>
+                            <hr class="my-0" />
+                            <a class="dropdown-item m-0" href="/website/activity_list/news">好文分享</a>
+                        </div> -->
+                    </div>
+                    <!-- 好康優惠 -->
+                    <i class="fa fa-yelp"></i>
+                    <a href="http://welfare.pouchen.com/website/coupon" class="menu_link">好康優惠</a>
+                    <!-- 特約商店 -->
+                    <i class="fa fa-yelp"></i>
+                    <div class="dropdown d-inline-block">
+                        <a href="javascript:;" class="menu_link dropdown-toggle benefit_url" id="dropdown_menu_1"
+                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">特約商店</a>
+                        <div class="dropdown-menu rounded-0 p-0" aria-labelledby="dropdown_menu_1">
+                            <!-- <a class="dropdown-item m-0" href="http://welfare.pouchen.com/website/">特約商店</a> -->
+                            <!-- <hr class="my-0" /> -->
+                            <!-- Benefit特約商店 -->
+                            <a class="dropdown-item m-0" href="benefit_authorized_store.php">特約商店</a>
+                            <a class="dropdown-item m-0" href="benefit_news.php">福利報報</a>
+                            <a class="dropdown-item m-0" href="authorized_store_suggestion.php">意見箱</a>
+                        </div>
+                    </div>
+                    <!-- 補助申請 -->
+                    <i class="fa fa-yelp"></i>
+                    <a href="http://b2e.settour.com.tw/ec/b2e/autoLogin.html?uniNo=28312736&empNo=benefit&password=439d026aa732f61cf2c09e769e3a5b25&rd=/" target="_blank" class="menu_link">特惠旅遊</a>
+                    <!-- 補助申請 -->
+                    <i class="fa fa-yelp"></i>
+                    <a href="http://welfare.pouchen.com/website/apply_for_subsidy" class="menu_link">補助申請</a>
+                    <!-- 社團園地 -->
+                    <i class="fa fa-yelp"></i>
+                    <div class="dropdown d-inline-block">
+                        <a href="http://welfare.pouchen.com/website/society" class="menu_link benefit_url"
+                            id="dropdown_menu_2">社團園地</a>
+                        <!-- <div class="dropdown-menu rounded-0 p-0" aria-labelledby="dropdown_menu_2">
+                            <a class="dropdown-item m-0" href="/website/society">社團園地</a>
+                            <hr class="my-0" />
+                            <a class="dropdown-item m-0" href="/website/society_download">下載專區</a>
+                        </div> -->
+                    </div>
+                    <!-- 個人小天地 -->
+                    <i class="fa fa-yelp"></i>
+                    <div class="dropdown d-inline-block">
+                        <a href="http://welfare.pouchen.com/website/member_info" class="menu_link benefit_url"
+                            id="dropdown_menu_3">個人小天地</a>
+                        <!-- <div class="dropdown-menu rounded-0 p-0" aria-labelledby="dropdown_menu_3">
+                            <a class="dropdown-item m-0" href="/website/member_info">個人資料維護</a>
+                            <hr class="my-0" />
+                            <a class="dropdown-item m-0" href="/website/member_subsidy_record">補助申請紀錄</a>
+                            <hr class="my-0" />
+                            <a class="dropdown-item m-0" href="/website/member_activity_record">活動報名與問卷</a>
+                        </div> -->
+                    </div>
+                    <!-- 通知訊息 -->
+                    <a href="http://welfare.pouchen.com/website/notify_message" class="mobile_show menu_link">通知訊息</a>
+                    <!-- 我的收藏 -->
+                    <div class="mobile_show dropdown d-inline-block">
+                        <a href="javascript:;" class="menu_link dropdown-toggle benefit_url" id="dropdown_menu_3"
+                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">我的收藏</a>
+                        <div class="dropdown-menu rounded-0 p-0" aria-labelledby="dropdown_menu_3">
+                            <a class="dropdown-item m-0"
+                                href="http://welfare.pouchen.com/website/collection/coupon">好康優惠</a>
+                            <hr class="my-0" />
+                            <a class="dropdown-item m-0"
+                                href="http://welfare.pouchen.com/website/collection/activity">主題活動</a>
+                            <hr class="my-0" />
+                            <a class="dropdown-item m-0"
+                                href="http://welfare.pouchen.com/website/collection/activity_news">主題文章</a>
+                            <hr class="my-0" />
+                            <!--
+                            <a class="dropdown-item m-0"
+                                href="http://welfare.pouchen.com/website/collection/special_store">特約商店</a>
+                            <hr class="my-0" />
+                            -->
+                            <a class="dropdown-item m-0" href="collection.php">特約商店</a>
+                        </div>
+                    </div>
+                    <!-- 登出 -->
+                    <a href="/logout.php" class="mobile_show menu_link">登出</a>
+                </div>
+                <a href="javascript:;" class="btn_mobile">
+                    <span class="btn_line"></span>
+                    <span class="btn_line"></span>
+                    <span class="btn_line"></span>
+                </a>
+            </div>
+        </div>
+        <div class="mask"></div>
+    </header>
+    <div class="pc_header_box"></div>
+    <article class="authorized_store_content benefit_authorized_store_content">
+        <div class="container">
+            <!-- 麵包屑 -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb bg-white px-0 m-0">
+                    <li class="breadcrumb-item"><a href="benefit_authorized_store.php">首頁</a></li>
+                    <!-- <li class="breadcrumb-item active" aria-current="page">
+                        <a href="/website/authorized_store">特約商店</a>
+                    </li> -->
+                    <li class="breadcrumb-item active" aria-current="page">
+                        <a href="benefit_authorized_store.php">特約商店</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">
+                        文華道會館                    </li>
+                </ol>
+            </nav>
+
+            <!-- 活動主題 -->
+            <div class="content" style="-moz-user-select:none; -webkit-user-select:none; -ms-user-select:none; -khtml-user-select:none; -o-user-select:none; user-select:none; ">
+                <div class="card mb-3 rounded-0 border-0 mb-4">
+                    <h2 class="card-title font-weight-bold coupon_title">
+                        文華道會館                        <!--
+                        					    -->
+                    </h2>
+                    <div class="row no-gutters">
+                        <div class="col-md-7">
+                            <div class="d-flex flex-column justify-content-between h-100">
+                                <div class="coupon_info">
+                                    <!--
+                                    <p class="card-text">
+                                        每週四持悠遊卡/悠遊聯名卡到全家便利商店購買大杯拿鐵享第二杯半價優惠。
+                                    </p>-->
+                                </div>
+                                <div class="d-flex flex-column">
+                                    <div class="store_info" style="-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none">
+                                        <!-- 店家地址 -->
+                                        <div class="store_address row">
+                                            <div class="col-2 col-lg-2">
+                                                <i class="fa fa-map-marker"></i>
+                                            </div>
+                                            <div class="col-10 col-lg-10">
+                                                <div class="row">
+                                                    <span>店家地址 : </span>
+                                                    <span class="ml-1"> 台中市西屯區文華路138巷31號</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- 店家電話 -->
+                                        <div class="store_phone row">
+                                            <div class="col-2 col-lg-2">
+                                                <i class="fa fa-phone"></i>
+                                            </div>
+                                            <div class="col-10 col-lg-10">
+                                                <div class="row">
+                                                    <span>店家電話 : </span>
+                                                    <span class="ml-1"><a href="tel:04-36028088">04-36028088</a></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- 營業時間 -->
+                                                                                <div class="store_open row">
+                                            <div class="col-2 col-lg-2">
+                                                <i class="fa fa-clock-o"></i>
+                                            </div>
+                                            <div class="col-10 col-lg-10">
+                                                <div class="row">
+                                                    <span>店家網址 : </span>
+                                                    <span class="ml-1">
+                                                        <a target="_blank" href="http://www.inone.com.tw/">http://www.inone.com.tw/</a></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                                                                
+                                        <!-- 合約期間 -->
+                                        
+                                        <div class="store_open row">
+                                            <div class="col-2 col-lg-2">
+                                                <i class="fa fa-calculator"></i>
+                                            </div>
+                                            <div class="col-10 col-lg-10">
+                                                <div class="row">
+                                                    <span>合約期間 : </span>
+                                                    <span class="ml-1">
+                                                        
+                                                    2025-12-18 ~ 2026/12/31                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        
+                                        
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                                                <div class="col-md-5">
+                            <div class="card-body h-100">
+                                <div class="collect_icon">
+                                    <a href="add_love_save.php?type=add&store=107183" class="btn btn_collect pl-4 pr-5 py-3 text-left">
+                                        加入收藏                                        <i class="fa fa-heart"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <hr />
+                <!-- 店家介紹 -->
+                <div class="describe">
+                    <div class="row align-items-center">
+                        <div class="col-sm-5 col-md-7">
+                            <h3 class="font-weight-bold subtitle">
+                                店家介紹
+                            </h3>
+                        </div>
+                        <!-- 問題回報/通報 -->
+                        <div class="col-sm-7 col-md-5">
+                            <ul class="nav nav-tabs" id="sub_page_tab">
+                                <li class="nav-item col-4 col-lg-4 col-xl-4">
+                                    <a href="question_feedback.php?store=107183">問題回報</a>
+                                </li>
+                                <li class="nav-item col-4 col-lg-4 col-xl-4">
+                                    <a href="store_stop_business.php?store=107183">通報歇業</a>
+                                </li>
+                                <li class="nav-item col-4 col-lg-4 col-xl-4">
+                                    <a href="blow_the_whistle.php?storeid=107183">抵制商店</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="text_editor_block">
+                        <!-- 活動內容 -->
+                        <p>◎折扣內容<br />               
+                        	    <img src="text_to_image.php?data=4oC75raI6LK75pmC6ZyA5Ye656S65ZOh5bel6K2Y5Yil6K2J77yM5pa55Y%2Bv5Lqr5pyJ54m557SE5YSq5oOg44CC5YSq5oOg5YWn5a656KuL6Kmz6KaL6ZmE5Lu244CC" style="vertical-align: top;" alt="折扣內容" />						</p>
+                        
+                        		                    <p>◎優惠附件</p>
+							<ol class="ml-5">
+							   		              		   <li><a href="https://mgr.benefit.com.tw/store/redirect.php?file=177280.jpg&expires=1787111893&token=146fa3aebe05aeeaab2f18aba046b46cdcac94ad18395baff36fed7fb456db78" target=_blank>優惠內容_2026</a></li>
+		              		   								
+							</ol>
+		                  
+                                                      <p>◎商店說明<br>我們是台中逢甲最新的飯店”文華道會館”，地理的位置非常的優越，到逢甲夜市只需步行5分鐘即可，交通便利，停車方便，不管是商務出差或是員工旅遊，都是很好的選擇。</p>
+		                                          
+                    </div>
+                </div>
+                <!-- 給予評價 -->
+                <!--
+                <div class="evaluation">
+	                
+                    <form action="store_score_save.php" class="simple_style_form" method="post">
+                        <div class="form-group question_radio">
+                            <h3 class="subtitle">給予評價</h3>
+                            <div class="form-row">
+                                <div class="evaluation_item form-check col-6 col-sm-4 col-lg">
+                                    <input class="form-check-input satify_level check_validation" type="radio"
+                                        name="evaluation_level" id="star_1" value="1" checked />
+                                    <label class="form-check-label" for="star_1">
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star-o"></i>
+                                        <i class="fa fa-star-o"></i>
+                                        <i class="fa fa-star-o"></i>
+                                        <i class="fa fa-star-o"></i>
+                                    </label>
+                                </div>
+                                <div class="evaluation_item form-check col-6 col-sm-4 col-lg">
+                                    <input class="form-check-input satify_level check_validation" type="radio"
+                                        name="evaluation_level" id="star_2" value="2"  />
+                                    <label class="form-check-label" for="star_2">
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star-o"></i>
+                                        <i class="fa fa-star-o"></i>
+                                        <i class="fa fa-star-o"></i>
+                                    </label>
+                                </div>
+                                <div class="evaluation_item form-check col-6 col-sm-4 col-lg">
+                                    <input class="form-check-input satify_level check_validation" type="radio"
+                                        name="evaluation_level" id="star_3" value="3"  />
+                                    <label class="form-check-label" for="star_3">
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star-o"></i>
+                                        <i class="fa fa-star-o"></i>
+                                    </label>
+                                </div>
+                                <div class="evaluation_item form-check col-6 col-sm-4 col-lg">
+                                    <input class="form-check-input satify_level check_validation" type="radio"
+                                        name="evaluation_level" id="star_4" value="4"  />
+                                    <label class="form-check-label" for="star_4">
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star-o"></i>
+                                    </label>
+                                </div>
+                                <div class="evaluation_item form-check col-6 col-sm-4 col-lg">
+                                    <input class="form-check-input satify_level check_validation" type="radio"
+                                        name="evaluation_level" id="star_5" value="5"  />
+                                    <label class="form-check-label" for="star_5">
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                    </label>
+                                </div>
+                                <input type="hidden" value="107183"  name="storeid">
+								<input type="hidden" name="kind" value="6">
+								<input type="hidden" name="storename" value="">
+								<input type="hidden" name="city" value="台中市">
+								<input type="hidden" name="pageno" value="1">
+								<input type="hidden" name="page_start" value="0">
+								<input type="hidden" name="order_by" value="0">
+								<input type="hidden" name="location" value="2">
+								
+                                
+                                                                <div class="evaluation_block col-6 col-sm-4 col-lg-12 col-xl">
+                                    <button type="submit" class="btn btn-evaluation">送出評價</button>
+                                </div>
+                                                            </div>
+                        </div>
+                    </form>
+                    
+                </div>
+                -->
+                <!-- 特店快報 -->
+             	            
+	            <!-- 分享文 -->
+	                             
+                <div class="share_article">
+                    <h3 class="subtitle">分享文</h3>
+                    <ol class="share_list">
+	                 
+                        <li>
+                            <a href="http://www.startravel.com.tw/StarTravel.Web.DHTL.Flow.V2/Pages/BSingleProd.aspx%3FHotel%3DDHTL000000755" target=_blank class="list">台中文華道會館即時線上優惠訂房系統＜燦星旅遊＞ - 燦星旅遊網</a>
+                                
+                            								<a href="store_rec_error_notify.php?index=185133" class="btn-error">通報</a>
+						                            </li>
+                   
+                        <li>
+                            <a href="http://blueonelan.pixnet.net/blog/post/30182141-%25E5%258F%25B0%25E4%25B8%25AD%25E4%25BD%258F%25E5%25AE%25BF-%25E9%2580%25A2%25E7%2594%25B2%25E6%2596%2587%25E8%258F%25AF%25E9%2581%2593%25E6%259C%2583%25E9%25A4%25A8(%25E9%2599%2584%25E6%2597%25A9%25E9%25A4%2590)" target=_blank class="list">台中住宿-逢甲文華道會館(附早餐) @ 藍小胖:: 痞客邦PIXNET ::</a>
+                                
+                            								<a href="store_rec_error_notify.php?index=9547" class="btn-error">通報</a>
+						                            </li>
+                   
+                        <li>
+                            <a href="https://plus.google.com/106413170024920190006/about%3Fgl%3Dtw%26hl%3Dzh-TW" target=_blank class="list">文華道會館In One City Inn</a>
+                                
+                            								<a href="store_rec_error_notify.php?index=9525" class="btn-error">通報</a>
+						                            </li>
+                   
+                        <li>
+                            <a href="http://fonghu0217.pixnet.net/blog/post/38052833-%25E6%2596%2587%25E8%258F%25AF%25E9%2581%2593%25E6%259C%2583%25E9%25A4%25A8" target=_blank class="list">文華道會館@ 河畔小築:: 痞客邦PIXNET :: - fonghu0217</a>
+                                
+                            								<a href="store_rec_error_notify.php?index=9549" class="btn-error">通報</a>
+						                            </li>
+                   
+                        <li>
+                            <a href="http://zn344.pixnet.net/blog/post/32314443-%25E3%2580%2582%25E3%2580%2590%25E5%258F%25B0%25E4%25B8%25AD%25E2%2580%25A7%25E8%25A5%25BF%25E5%25B1%25AF%25E5%258D%2580%25E3%2580%2591%25E9%2580%25A2%25E7%2594%25B2%25E5%25A4%259C%25E5%25B8%2582%25E9%2580%259B%25E5%2586%258D%25E6%2599%259A%25E4%25B9%259F%25E4%25B8%258D%25E6%2580%2595%25EF%25BC%2581" target=_blank class="list">。【台中‧西屯區】逢甲夜市逛再晚也不怕！三訪文華道會館‧莎翁套房902</a>
+                                
+                            								<a href="store_rec_error_notify.php?index=9546" class="btn-error">通報</a>
+						                            </li>
+                                      </ol>
+                    </div>
+                              
+                
+                <!-- 商店照片 -->
+                                <!-- 地圖 -->
+                <div class="map">
+	              					 	<iframe src="https://maps.google.com/maps?f=q&hl=zh-TW&geocode=&q=%E5%8F%B0%E4%B8%AD%E5%B8%82%E8%A5%BF%E5%B1%AF%E5%8D%80%E6%96%87%E8%8F%AF%E8%B7%AF138%E5%B7%B731%E8%99%9F&z=16&amp;output=embed&t=" width="600" height="450" frameborder="0" style="border:0" allowfullscreen ></iframe>
+         		                  </div>
+
+                <!-- 回上一頁 -->
+                <div class="text-center">
+	                
+                    <a href="benefit_authorized_store.php?kind=0&city=台中市&pageno=1&page_start=0&order_by=0&location=2&storename=" class="btn btn_pre">回上一頁</a>
+                </div>
+            </div>
+        </div>
+    </article>
+    <!--agriii廣告 start-->
+    <!--
+              <div class="text-center">
+	  
+          	<script src="https://agriii.com/affiche.php?act=js&type=0&ad_id=661&from=pouchen&charset=UTF8"></script>
+              
+	  	   </div>   
+	   -->
+	   <!--agriii廣告 end-->  
+
+    <!-- ------------------------------------------------------------------------ -->
+<footer class="footer_block">
+        <div class="container">
+            <div class="ft_mu_block">
+                <a href="http://welfare.pouchen.com/website/benefit_list">寶成福利</a>
+                <i class="fa fa-yelp"></i>
+                <a href="http://welfare.pouchen.com/website/activity_list">主題館</a>
+                <i class="fa fa-yelp"></i>
+                <a href="http://welfare.pouchen.com/website/coupon">好康優惠</a>
+                <i class="fa fa-yelp"></i>
+                <a href="benefit_authorized_store.php">特約商店</a>
+                <i class="fa fa-yelp"></i>
+                <a href="http://welfare.pouchen.com/website/apply_for_subsidy">補助申請</a>
+                <i class="fa fa-yelp"></i>
+                <a href="http://welfare.pouchen.com/website/society">社團園地</a>
+                <!-- <i class="fa fa-yelp"></i>
+            <a href="/website/questionnaire">問卷調查</a> -->
+                <i class="fa fa-yelp"></i>
+                <a href="https://openam.pouchen.com/website/contact_us">聯絡我們</a>
+            </div>
+
+            <p class="copyright">
+                Copyright © 2019 寶成福委系統 all right reserved. Design by
+                <a href="https://www.pouchen.com/" target="_blank">寶成工業股份有限公司</a>
+            </p>
+        </div>
+    </footer>
+</body>
+
+</html>
+<!-- JS -->
+<script src="js/jquery.js"></script>
+<!-- popper -->
+<script src="js/popper.min.js"></script>
+<!-- bootstrap -->
+<script src="js/bootstrap.min.js"></script>
+<!-- 客製JS -->
+<script src="js/all.js"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Y5KYBSD0QG"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-Y5KYBSD0QG');
+</script>

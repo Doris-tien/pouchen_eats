@@ -1,22 +1,17 @@
 #!/usr/bin/env node
 /**
  * pouchen_eats 附件下載 + 明細補爬腳本（在自己電腦執行，Node 18+，無相依套件）
+ * v2：修正折扣內容混入「分享文」的問題；補抓「內嵌折扣圖」（部分店家折扣內容是圖片）
  *
  * 用法：
- *   1. 在瀏覽器登入 pouchen.benefit.com.tw 後，打開 DevTools > Application > Cookies，
- *      複製整串 Cookie（格式如 "PHPSESSID=xxxx; other=yyy"）
- *   2. 執行：
- *      PE_COOKIE='PHPSESSID=xxxx' node scrape.js
+ *   PE_COOKIE='PHPSESSID=xxxx' node scraper/scrape.js
  *
- * 輸入：../data/stores.raw.json（由瀏覽器匯出的原始資料）
+ * 輸入：../data/stores.raw.json
  * 輸出：
- *   ../data/stores.raw.json（就地補齊缺漏的明細欄位）
- *   ../files/<storeId>/<原始檔名>（優惠附件 PDF/JPG，即抓即存）
+ *   ../data/stores.raw.json（就地更新明細欄位，_v:2 標記已處理）
+ *   ../files/<storeId>/<檔名>（優惠附件 + 內嵌折扣圖）
  *
- * 特性：
- *   - 節流：每請求間隔 2.5s + 隨機抖動（來源站有 WAF，429 會觸發「安全檢測控制中心」）
- *   - Retry：429/5xx/網路錯誤 指數退避重試 3 次；429 額外冷卻 90 秒
- *   - 可中斷續跑：已存在的附件檔與已完整的明細會自動跳過
+ * 特性：節流 2.5s+抖動、429 冷卻 90s 重試 3 次、可中斷續跑（_v:2 會跳過）
  */
 const fs = require('fs');
 const path = require('path');
@@ -25,6 +20,7 @@ const BASE = 'https://pouchen.benefit.com.tw';
 const COOKIE = process.env.PE_COOKIE;
 const DATA = path.join(__dirname, '..', 'data', 'stores.raw.json');
 const FILES_DIR = path.join(__dirname, '..', 'files');
+const VERSION = 2;
 
 if (!COOKIE) { console.error('請設定環境變數 PE_COOKIE（登入後的 Cookie 字串）'); process.exit(1); }
 if (!fs.existsSync(DATA)) { console.error('找不到 ' + DATA); process.exit(1); }
@@ -52,6 +48,10 @@ async function req(url, asBuffer = false, attempt = 1) {
 
 function htmlToText(html) {
   return html
+    .replace(/<!--[\s\S]*?-->/g, '') // 評價元件藏在註解裡，必須先移除
+    .replace(/<img[^>]+text_to_image\.php\?data=([^"'&\s]+)[^>]*>/gi, (_, b64) => {
+      try { return '\n' + Buffer.from(decodeURIComponent(b64), 'base64').toString('utf8') + '\n'; } catch { return ''; }
+    })
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<style[\s\S]*?<\/style>/gi, '')
     .replace(/<br\s*\/?>/gi, '\n')
@@ -61,60 +61,103 @@ function htmlToText(html) {
     .split('\n').map(s => s.trim()).join('\n');
 }
 
+/** 取 HTML 中「◎折扣內容」到下一個區段之間的原始片段（用來找內嵌圖） */
+function discountHtmlSlice(html) {
+  const start = html.indexOf('折扣內容');
+  if (start < 0) return '';
+  let end = html.length;
+  for (const marker of ['優惠附件', '商店說明', '分享文', '回上一頁']) {
+    const i = html.indexOf(marker, start + 10);
+    if (i > 0 && i < end) end = i;
+  }
+  return html.slice(start, end);
+}
+
 function parseDetail(html) {
   const txt = htmlToText(html);
   const g = l => { const m = txt.match(new RegExp(l + '\\s*[:：]\\s*([^\\n]+)')); return m ? m[1].trim() : ''; };
-  const dm = txt.match(/◎折扣內容([\s\S]*?)(◎優惠附件|◎商店說明|回上一頁)/);
+  // v2：邊界加入「分享文」，並把殘留的「通報」行清掉
+  const dm = txt.match(/◎折扣內容([\s\S]*?)(◎優惠附件|◎商店說明|分享文|回上一頁)/);
   const ds = txt.match(/◎商店說明([\s\S]*?)(分享文|回上一頁|$)/);
+  const clean = t => (t || '').split('\n').filter(l => l.trim() !== '通報').join('\n').trim();
   const atts = [...html.matchAll(/https?:\/\/mgr\.benefit\.com\.tw\/store\/redirect\.php\?[^"'\s]+/g)].map(m => m[0].replace(/&amp;/g, '&'));
+  // 內嵌折扣圖：折扣內容區段裡的 <img>
+  const slice = discountHtmlSlice(html);
+  const inlineImgs = [...slice.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)]
+    .map(m => m[1].replace(/&amp;/g, '&'))
+    .filter(src => !/logo|icon|btn|menu|nav|banner/i.test(src));
   return {
     a: g('店家地址'), p: g('店家電話'), w: g('店家網址').split('?')[0], c: g('合約期間'),
-    d: dm ? dm[1].trim() : '', s: ds ? ds[1].trim() : '',
+    d: clean(dm ? dm[1] : ''), s: clean(ds ? ds[1] : ''),
     attUrls: [...new Set(atts)],
+    inlineImgs: [...new Set(inlineImgs)],
   };
 }
 
 (async () => {
   const stores = JSON.parse(fs.readFileSync(DATA, 'utf8'));
   const ids = Object.keys(stores);
-  console.log(`共 ${ids.length} 家商店`);
+  const todo = ids.filter(id => stores[id]._v !== VERSION);
+  console.log(`共 ${ids.length} 家，本輪需處理 ${todo.length} 家（v${VERSION} 全量重新解析）`);
   let n = 0;
-  for (const id of ids) {
+  for (const id of todo) {
     n++;
     const s = stores[id];
-    const needDetail = !s.a || (!s.d && !s.s && !(s.att && s.att.length));
-    const needFiles = true; // 附件一律檢查（簽章連結過期，須從明細頁重新取得）
-    if (!needDetail && s._filesDone) continue;
-
     const url = `${BASE}/benefit_authorized_store_content.php?store=${id}&storename=&kind=0&city=${encodeURIComponent('台中市')}&pageno=1&page_start=0&order_by=0&location=2`;
-    console.log(`[${n}/${ids.length}] store=${id} ${s.name || ''}`);
+    console.log(`[${n}/${todo.length}] store=${id} ${s.name || ''}`);
     let html;
     try { html = await req(url); } catch (e) { console.log('  明細失敗: ' + e.message); continue; }
     if (html.length < 1000) { console.log('  回應異常（可能被登出/限流），略過'); continue; }
     const det = parseDetail(html);
-    Object.assign(s, { a: det.a || s.a, p: det.p || s.p, w: det.w || s.w, c: det.c || s.c, d: det.d || s.d, s: det.s || s.s });
+    Object.assign(s, { a: det.a || s.address, p: det.p, w: det.w, c: det.c,
+      address: det.a || s.address, phone: det.p || s.phone, website: det.w || s.website,
+      contract: det.c || s.contract, discount: det.d, description: det.s });
 
-    // 下載附件（簽章連結即抓即存）
-    if (needFiles && det.attUrls.length) {
-      const dir = path.join(FILES_DIR, id);
+    const dir = path.join(FILES_DIR, id);
+
+    // 1) 簽章附件（PDF/JPG）
+    if (det.attUrls.length) {
       fs.mkdirSync(dir, { recursive: true });
       s.att = s.att || [];
       for (const u of det.attUrls) {
         const fname = decodeURIComponent((u.match(/file=([^&]+)/) || [])[1] || ('att_' + Date.now()));
         const fp = path.join(dir, fname);
-        if (fs.existsSync(fp) && fs.statSync(fp).size > 0) { continue; }
+        if (fs.existsSync(fp) && fs.statSync(fp).size > 0) continue;
         await sleep(jitter(2500));
         try {
           const buf = await req(u, true);
           fs.writeFileSync(fp, buf);
           if (!s.att.some(x => x.file === fname)) s.att.push({ label: '優惠附件', file: fname });
-          console.log(`  ⬇ ${fname} (${Math.round(buf.length / 1024)} KB)`);
+          console.log(`  ⬇ 附件 ${fname} (${Math.round(buf.length / 1024)} KB)`);
         } catch (e) { console.log(`  附件失敗 ${fname}: ${e.message}`); }
       }
     }
-    s._filesDone = true;
-    fs.writeFileSync(DATA, JSON.stringify(stores, null, 1)); // 隨時落盤，可中斷續跑
+
+    // 2) 內嵌折扣圖
+    if (det.inlineImgs.length) {
+      fs.mkdirSync(dir, { recursive: true });
+      s.att = s.att || [];
+      for (const src of det.inlineImgs) {
+        let abs;
+        try { abs = new URL(src, BASE + '/').href; } catch { continue; }
+        const fname = 'inline-' + (abs.split('?')[0].split('/').pop() || 'img');
+        const fp = path.join(dir, fname);
+        if (fs.existsSync(fp) && fs.statSync(fp).size > 0) continue;
+        await sleep(jitter(1500));
+        try {
+          const buf = await req(abs, true);
+          if (buf.length < 500) continue; // 太小的多半是 spacer
+          fs.writeFileSync(fp, buf);
+          if (!s.att.some(x => x.file === fname)) s.att.push({ label: '折扣內容圖', file: fname });
+          console.log(`  ⬇ 內嵌圖 ${fname} (${Math.round(buf.length / 1024)} KB)`);
+        } catch (e) { console.log(`  內嵌圖失敗 ${fname}: ${e.message}`); }
+      }
+    }
+
+    s._v = VERSION;
+    fs.writeFileSync(DATA, JSON.stringify(stores, null, 1));
     await sleep(jitter(2500));
   }
-  console.log('完成。附件在 files/，資料在 data/stores.raw.json');
+  console.log('完成。附件與內嵌圖在 files/，資料在 data/stores.raw.json');
+  console.log('下一步：node scraper/convert.js 轉圖 → cd server && SEED_KEY=... node src/seed-remote.js');
 })();

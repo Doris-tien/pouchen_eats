@@ -2,9 +2,11 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 const TOKEN_KEY = 'pe_token';
 const NAME_KEY = 'pe_name';
+const API = environment.apiBase;
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -23,7 +25,7 @@ export class AuthService {
 
   async login(empNo: string, password: string): Promise<void> {
     const res = await firstValueFrom(
-      this.http.post<{ token: string; name: string }>('/api/auth/login', { empNo, password })
+      this.http.post<{ token: string; name: string }>(`${API}/api/auth/login`, { empNo, password })
     );
     localStorage.setItem(TOKEN_KEY, res.token);
     localStorage.setItem(NAME_KEY, res.name || empNo);
@@ -31,7 +33,7 @@ export class AuthService {
   }
 
   async activate(empNo: string, password: string): Promise<void> {
-    await firstValueFrom(this.http.post('/api/auth/activate', { empNo, password }));
+    await firstValueFrom(this.http.post(`${API}/api/auth/activate`, { empNo, password }));
   }
 
   logout(): void {
