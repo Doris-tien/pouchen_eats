@@ -2,6 +2,7 @@
   "hosting": {
     "public": "dist/pouchen_eats/browser",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "comment": "後端 Cloud Run 在另一個專案（pouchen-eats-api），Hosting 的 run rewrite 不支援跨專案，所以前端直接打 Cloud Run 網址（靠 server 的 CORS 放行 *.web.app）。",
     "rewrites": [
       { "source": "**", "destination": "/index.html" }
     ],

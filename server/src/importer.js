@@ -34,7 +34,7 @@ async function importStores(db, raw) {
   });
   if (!ops.length) return 0;
   const r = await col.bulkWrite(ops, { ordered: false });
-  return r.upsertedCount + r.modifiedCount + r.matchedCount - r.modifiedCount;
+  return r.upsertedCount + r.matchedCount; // 新增 + 既有（已存在者不論內容是否變動都算處理過）
 }
 
 async function importUsers(db, users) {

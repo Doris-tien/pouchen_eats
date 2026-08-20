@@ -1,6 +1,19 @@
 # pouchen_eats — 台中特約商店查詢站
 
-架構與規劃詳見 [PLAN.md](PLAN.md)。
+寶成台中特約商店查詢（817 家），內部使用、可安裝為 PWA。
+正式站：https://pouchen-eats.web.app
+
+## 文件索引
+
+| 文件 | 用途 |
+|---|---|
+| [docs/architecture.png](docs/architecture.png) | 系統架構圖 |
+| [DEPLOY.md](DEPLOY.md) | 初次設定與部署步驟 |
+| [docs/MAINTENANCE.md](docs/MAINTENANCE.md) | **例行維護**：更新資料、新增使用者、故障排查 |
+| [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md) | Code review 紀錄與待辦建議 |
+| [docs/GCP_CLEANUP.md](docs/GCP_CLEANUP.md) | GCP 專案盤點與清理清單 |
+| [PLAN.md](PLAN.md) | 最初的規劃書（架構已有調整，以 DEPLOY.md 為準） |
+| [scraper/README.md](scraper/README.md) | 爬蟲與原站防護心得 |
 
 ## 目錄
 ```

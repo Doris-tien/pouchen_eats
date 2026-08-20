@@ -1,58 +1,102 @@
-# 上線步驟（Render 後端 + Firebase Hosting 前端）
+# 部署步驟（Cloud Run 後端 + Firebase Hosting 前端）
 
-架構：Firebase Hosting（前端，自帶 HTTPS + web.app 網域）→ Render（API）→ MongoDB Atlas。
-前端正式版直接打 Render 網址（`environment.prod.ts`），後端 CORS 已放行 `*.web.app` / `*.firebaseapp.com`。
+**架構**
+- 前端：Firebase Hosting，專案 `pouchen-eats` → https://pouchen-eats.web.app
+- 後端：Cloud Run，**另一個專案** `pouchen-eats-api`（專案編號 742235866384，帳單綁在這個）
+- 資料庫：MongoDB Atlas M0
 
-依序執行，每步做完再進下一步。
+> 為什麼分兩個專案：Google 帳號「可啟用計費的專案數量」已達上限，`pouchen-eats` 無法綁帳單。
+> 因此後端部署在已綁帳單的 `pouchen-eats-api`。Firebase Hosting 的 rewrite **不支援跨專案**，
+> 所以前端直接打 Cloud Run 網址，跨網域由 server 的 CORS（放行 `*.web.app` / `*.firebaseapp.com`）處理。
 
-## 1. 換掉 Atlas 密碼（上線前資安）
-1. Atlas → Database Access → 對 `doristien1208_db_user` 按 Edit → Edit Password → 產生新密碼 → Update。
-2. Render → pouchen_eats → Environment → 把 `MONGODB_URI` 裡的密碼改成新的 → Save（Render 會自動重新部署）。
-3. 本機 `server/.env` 的 `MONGODB_URI` 也同步改新密碼（本機開發才連得到）。
+---
 
-## 2. 推程式碼 → Render 重新部署（讓新 CORS 生效）
+## A. 一次性設定
+
+### A1. Atlas 白名單（沒設好整站會 503）
+Atlas → Security → **Network Access** → **+ ADD IP ADDRESS** → **ALLOW ACCESS FROM ANYWHERE (0.0.0.0/0)**
+⚠️ **不要設效期**（2026-08-20 就是因為用了一天效期的臨時白名單，到期後整站掛掉）。
+
+### A2. 指向正確專案 + 啟用 API
+```bash
+gcloud auth login
+gcloud config set project pouchen-eats-api        # ← 重點：是 -api 這個專案
+gcloud services enable run.googleapis.com artifactregistry.googleapis.com cloudbuild.googleapis.com
+```
+
+### A3. 建立密鑰（Secret Manager）
+```bash
+gcloud services enable secretmanager.googleapis.com
+
+printf '%s' '<Atlas 連線字串，含新密碼>' | gcloud secrets create pe-mongodb-uri --data-file=-
+printf '%s' '<與 server/.env 相同的 JWT_SECRET>' | gcloud secrets create pe-jwt-secret --data-file=-
+
+# 讓 Cloud Run 的服務帳戶能讀密鑰
+for S in pe-mongodb-uri pe-jwt-secret; do
+  gcloud secrets add-iam-policy-binding $S \
+    --member="serviceAccount:742235866384-compute@developer.gserviceaccount.com" \
+    --role=roles/secretmanager.secretAccessor
+done
+```
+
+### A4. 費用防線
+`max-instances=1` 已寫在部署指令；另外到 GCP Console → 帳單 → 預算與快訊 → 建立預算 **1 USD**、通知 100%。
+（用量遠低於 Cloud Run 永久免費額度，實際應為 $0。預算警示只會通知不會斷電，真正的防線是 max-instances。）
+
+---
+
+## B. 部署後端（Cloud Run）
 ```bash
 cd ~/Documents/03_Highly_Confidentail/pouchen_eats
-git add -A
-git commit -m "上線設定：前端環境切換、後端 CORS 放行 Firebase、資料清洗"
-git push
+gcloud run deploy pouchen-eats-api \
+  --source server \
+  --project pouchen-eats-api \
+  --region asia-east1 \
+  --allow-unauthenticated \
+  --min-instances 0 --max-instances 1 \
+  --memory 512Mi --cpu 1 --concurrency 80 --timeout 60 \
+  --set-env-vars MONGODB_DB=pouchen_eats \
+  --set-secrets MONGODB_URI=pe-mongodb-uri:latest,JWT_SECRET=pe-jwt-secret:latest
 ```
-> 重要：前端部署後靠新版 CORS 才能跨網域呼叫 API，這步一定要先推。
-> 等 Render Dashboard 顯示 Live 再往下。用 `https://pouchen-eats.onrender.com/api/health` 確認回 `{"ok":true}`。
 
-## 3. 部署前端到 Firebase Hosting
+**部署完成後**，指令會印出 Service URL。核對它是否等於
+`https://pouchen-eats-api-742235866384.asia-east1.run.app`
+- 一樣 → 什麼都不用改。
+- 不一樣 → 把實際網址填進這三個檔案：
+  - `src/environments/environment.prod.ts` 的 `apiBase`
+  - `proxy.cloud.conf.json` 的 `target`
+  - `server/src/seed-remote.js` 的預設 API（或改用 `SEED_API` 環境變數）
+
+驗證：`curl <Service URL>/api/health` → `{"ok":true}`
+
+## C. 部署前端（Firebase Hosting）
 ```bash
-npm install -g firebase-tools   # 裝過就跳過
-firebase login                  # 用有權限的 Google 帳號
-
-# 初始化（只需一次）：
-firebase init hosting
-#  - Use an existing project 或 Create a new project（例如 pouchen-eats）
-#  - Public directory 輸入： dist/pouchen_eats/browser
-#  - Configure as SPA： No（我們已自訂 firebase.json，選 No 不要覆蓋）
-#  - 若問要不要覆蓋 firebase.json / index.html：一律 No
-
-npm run build                   # 產生正式版（已內含 Render 網址）
-firebase deploy --only hosting
+npm run build
+firebase deploy --only hosting          # 若問專案，選 pouchen-eats
 ```
-完成後會給你一個 `https://<專案>.web.app` 網址，那就是正式站。
+開 https://pouchen-eats.web.app 登入測試。
 
-## 4. 驗收
-- 開 `https://<專案>.web.app` → 用工號登入（首次「啟用帳號」設密碼）。
-- 檢查：列表篩選/搜尋、明細折扣文字與圖片、手機版排版。
-- 手機用 Chrome/Safari 開 → 「加入主畫面」測 PWA 安裝。
-- 首次載入若卡幾十秒是 Render 免費方案在喚醒（會顯示「喚醒服務中」），屬正常。
+## D. 收尾
+- Render 服務先 **Suspend**（Render → Settings → Suspend），觀察幾天穩定後再刪。
+- 用不到的空專案可刪：`analytical-yen-470501-u1`、`gen-lang-client-0405294955`、`gen-lang-client-0637032882`、`arucount-a6da9`。
+  ⚠️ **不要刪** `arupakakunweb`（網站還活著）。刪除後會有約 30 天「待刪除」期，期間仍占用配額。
 
-## 日後更新資料
+---
+
+## 日常維護
+
+### 更新資料
 ```bash
-PE_COOKIE='PHPSESSID=...' node scraper/fetch-text.js   # 更新文字
-PE_COOKIE='PHPSESSID=...' node scraper/scrape.js        # 更新附件
-node scraper/convert.js                                 # 轉圖
-cd server && SEED_KEY='<Render的JWT_SECRET>' node src/seed-remote.js   # 上傳
-npm run build && firebase deploy --only hosting         # 圖片更新才需要重部署前端
+PE_COOKIE='PHPSESSID=...' node scraper/fetch-text.js   # 明細+文字+附件（台中 817 家）
+cd scraper && node convert.js && cd ..                  # 附件轉 WebP
+cd server && SEED_KEY='<JWT_SECRET>' node src/seed-remote.js && cd ..
+npm run build && firebase deploy --only hosting          # 圖片有更新才需要
 ```
 
-## 備註
-- 圖片（`public/assets/img/`）跟著前端一起部署到 Hosting，Render 不存圖、Atlas 不存圖。
-- 若之後要升級體驗：Render 付費方案免休眠，或改回計劃書的 Cloud Run。
-- 帳號名單：`users.csv`（`工號,姓名,role`）＋ `seed-remote.js` 會一併匯入；role 填 `admin` 的可日後擴充管理功能。
+### 新增使用者
+`users.csv`（`工號,姓名[,role]`）加人 → 重跑 `seed-remote.js`。已啟用者密碼不受影響。
+
+### 本機開發
+```bash
+npm run start:cloud     # 前端 :4200，/api 轉發到 Cloud Run（公司網路擋 27017，不要本機直連 Atlas）
+```

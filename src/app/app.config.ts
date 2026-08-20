@@ -12,7 +12,9 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withComponentInputBinding(),
-      withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })
+      // 'disabled'：捲動位置完全由我們自己管（列表用 ListStateService 快照還原，
+      // 明細頁自行捲到頂端）。用 'enabled' 會在導覽時搶著捲動，反而把還原結果蓋掉。
+      withInMemoryScrolling({ scrollPositionRestoration: 'disabled' })
     ),
     provideHttpClient(withInterceptors([apiInterceptor])), provideServiceWorker('ngsw-worker.js', {
             enabled: !isDevMode(),

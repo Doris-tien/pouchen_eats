@@ -1,0 +1,38 @@
+/* Pouchen Eats — design tokens（重設計版） */
+:root {
+  /* 背景 */
+  --pe-bg: #0B0E13;            /* 頁面底色（高級黑） */
+  --pe-panel: #10141C;         /* 卡片 / 面板 */
+  --pe-panel-hover: #141A25;
+
+  /* 邊框 / 線 */
+  --pe-border: rgba(148,163,184,.12);
+  --pe-border-strong: rgba(148,163,184,.2);
+  --pe-hairline: rgba(148,163,184,.08);
+
+  /* 文字 */
+  --pe-text: #E6EBF2;
+  --pe-text-2: #C8D0DD;
+  --pe-text-3: #8A94A6;
+  --pe-text-mute: #5F6A7C;
+
+  /* 主色（藍） */
+  --pe-blue: #4D9FFF;
+  --pe-blue-hover: #7ABAFF;
+  --pe-blue-deep: #3A7FE0;
+  --pe-blue-tint: rgba(77,159,255,.12);
+  --pe-blue-line: rgba(77,159,255,.45);
+  --pe-blue-glow: rgba(77,159,255,.18);
+
+  /* 跳色（橙黃）— 僅用於小標 / 數字 / 強調 */
+  --pe-amber: #FFB224;
+
+  /* 字體 */
+  --pe-font: 'Noto Sans TC', sans-serif;
+  --pe-font-mono: 'IBM Plex Mono', monospace;  /* 工號、電話、數字、眉標 */
+
+  /* 圓角 */
+  --pe-radius-card: 12px;
+  --pe-radius-input: 8px;
+  --pe-radius-pill: 999px;
+}

@@ -25,14 +25,18 @@ export const apiInterceptor: HttpInterceptorFn = (req, next) => {
       ? err.status === 0 || err.status === 502 || err.status === 503 || err.status === 504
       : (err as Error)?.name === 'TimeoutError';
 
+  // 免費方案冷啟動要 50 秒以上，且 502/504 是「秒回」的，
+  // 所以退避間隔必須夠長，總等待時間才能覆蓋冷啟動（約 75 秒）。
+  const BACKOFF_MS = [3000, 6000, 10000, 15000, 20000, 20000];
+
   return next(r).pipe(
-    timeout(15000),
+    timeout(30000),
     retry({
-      count: 3,
+      count: BACKOFF_MS.length,
       delay: (err, retryCount) => {
         if (!retriable(err)) return throwError(() => err);
         wake.show();
-        return timer(1000 * 2 ** (retryCount - 1));
+        return timer(BACKOFF_MS[retryCount - 1] ?? 20000);
       },
     }),
     finalize(() => wake.hide()),

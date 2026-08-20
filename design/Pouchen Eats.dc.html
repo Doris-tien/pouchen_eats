@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;padding:0;background:#0B0E13;}
+body{font-family:'Noto Sans TC',sans-serif;color:#E6EBF2;-webkit-font-smoothing:antialiased;}
+a{color:#4D9FFF;text-decoration:none;} a:hover{color:#7ABAFF;}
+*{box-sizing:border-box;}
+input,select,button{font-family:inherit;}
+::placeholder{color:#525D6F;}
+select option{background:#11151D;color:#E6EBF2;}
+</style>
+</helmet>
+
+<sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
+  <div data-screen-label="登入" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background-image:radial-gradient(ellipse 900px 500px at 50% -10%, rgba(77,159,255,.07), transparent),linear-gradient(rgba(77,159,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(77,159,255,.035) 1px,transparent 1px);background-size:auto,48px 48px,48px 48px;">
+    <div style="width:100%;max-width:420px;background:rgba(17,21,29,.92);border:1px solid rgba(148,163,184,.14);border-radius:14px;padding:36px 34px 30px;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.5);">
+      <div style="position:absolute;top:0;left:34px;right:34px;height:1px;background:linear-gradient(90deg,transparent,rgba(77,159,255,.9),transparent);"></div>
+      <div style="display:flex;align-items:baseline;gap:10px;">
+        <div style="font-size:26px;font-weight:900;letter-spacing:.5px;">Pouchen Eats</div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2.5px;color:#FFB224;">TAICHUNG</div>
+      </div>
+      <div style="margin-top:8px;font-size:14px;color:#9AA4B5;">請使用員工工號登入</div>
+      <sc-if value="{{ showNote }}" hint-placeholder-val="{{ true }}">
+        <div style="margin-top:6px;font-size:12px;color:#5F6A7C;">本站顯示寶成特約商店資訊，商店資料不定期更新。</div>
+      </sc-if>
+      <div style="margin-top:26px;display:flex;flex-direction:column;gap:16px;">
+        <label style="display:flex;flex-direction:column;gap:7px;">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1.5px;color:#8A94A6;">工號 / EMPLOYEE ID</span>
+          <input value="10001830" onChange="{{ noop }}" style="background:#0B0E13;border:1px solid rgba(148,163,184,.2);border-radius:8px;padding:12px 14px;font-size:15px;color:#E6EBF2;font-family:'IBM Plex Mono',monospace;outline:none;" style-focus="border-color:#4D9FFF;box-shadow:0 0 0 3px rgba(77,159,255,.15);"></input>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:7px;">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1.5px;color:#8A94A6;">密碼 / PASSWORD</span>
+          <input type="password" placeholder="密碼" style="background:#0B0E13;border:1px solid rgba(148,163,184,.2);border-radius:8px;padding:12px 14px;font-size:15px;color:#E6EBF2;outline:none;" style-focus="border-color:#4D9FFF;box-shadow:0 0 0 3px rgba(77,159,255,.15);"></input>
+        </label>
+      </div>
+      <div style="margin-top:16px;display:flex;flex-direction:column;gap:9px;">
+        <label style="display:flex;align-items:center;gap:9px;font-size:13.5px;color:#B8C1D0;cursor:pointer;">
+          <input type="checkbox" checked="{{ rid }}" onChange="{{ toggleRid }}" style="accent-color:#4D9FFF;width:15px;height:15px;"></input>記住工號
+        </label>
+        <label style="display:flex;align-items:center;gap:9px;font-size:13.5px;color:#B8C1D0;cursor:pointer;">
+          <input type="checkbox" checked="{{ rpw }}" onChange="{{ toggleRpw }}" style="accent-color:#4D9FFF;width:15px;height:15px;"></input>記住密碼（下次自動填入）
+        </label>
+      </div>
+      <button onClick="{{ login }}" style="margin-top:24px;width:100%;padding:13px;border:none;border-radius:9px;background:linear-gradient(180deg,#4D9FFF,#3A7FE0);color:#06101F;font-size:16px;font-weight:700;letter-spacing:4px;cursor:pointer;box-shadow:0 6px 20px rgba(77,159,255,.28);" style-hover="filter:brightness(1.1);box-shadow:0 8px 26px rgba(77,159,255,.4);">登入</button>
+      <div style="margin-top:14px;font-size:12px;color:#5F6A7C;text-align:center;">密碼會存在這台裝置的瀏覽器中，公用電腦請勿勾選</div>
+      <div style="margin-top:16px;text-align:center;font-size:13.5px;"><a href="#">首次使用？啟用帳號</a></div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isApp }}" hint-placeholder-val="{{ false }}">
+  <div style="position:sticky;top:0;z-index:50;background:rgba(11,14,19,.85);backdrop-filter:blur(12px);border-bottom:1px solid rgba(148,163,184,.12);">
+    <div style="max-width:1280px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
+      <div onClick="{{ back }}" style="display:flex;align-items:baseline;gap:9px;cursor:pointer;">
+        <div style="font-size:17px;font-weight:900;letter-spacing:.5px;">Pouchen Eats</div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2.5px;color:#FFB224;">TAICHUNG</div>
+      </div>
+      <button onClick="{{ logout }}" style="padding:8px 18px;border-radius:8px;border:1px solid rgba(148,163,184,.25);background:transparent;color:#B8C1D0;font-size:13.5px;cursor:pointer;" style-hover="border-color:#4D9FFF;color:#4D9FFF;">登出</button>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isList }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="商店列表" style="max-width:1280px;margin:0 auto;padding:26px 28px 60px;">
+    <input placeholder="搜尋店名、地址…" value="{{ query }}" onInput="{{ onQuery }}" style="width:100%;background:#10141C;border:1px solid rgba(148,163,184,.16);border-radius:10px;padding:14px 18px;font-size:15px;color:#E6EBF2;outline:none;" style-focus="border-color:#4D9FFF;box-shadow:0 0 0 3px rgba(77,159,255,.12);"></input>
+    <div style="margin-top:16px;display:flex;gap:9px;flex-wrap:wrap;">
+      <sc-for list="{{ cats }}" as="c" hint-placeholder-count="6">
+        <button onClick="{{ c.select }}" style="{{ c.style }}">
+          <span>{{ c.name }}</span>
+          <sc-if value="{{ c.hasN }}" hint-placeholder-val="{{ false }}">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;opacity:.75;">{{ c.n }}</span>
+          </sc-if>
+        </button>
+      </sc-for>
+    </div>
+    <div style="margin-top:18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+      <select value="{{ district }}" onChange="{{ onDistrict }}" style="background:#10141C;border:1px solid rgba(148,163,184,.16);border-radius:8px;padding:9px 12px;font-size:13.5px;color:#E6EBF2;outline:none;cursor:pointer;">
+        <sc-for list="{{ districts }}" as="d" hint-placeholder-count="3">
+          <option value="{{ d }}">{{ d }}</option>
+        </sc-for>
+      </select>
+      <div style="font-size:13.5px;color:#8A94A6;">共 <span style="font-family:'IBM Plex Mono',monospace;color:#FFB224;">817</span> 家（已顯示 <span style="font-family:'IBM Plex Mono',monospace;color:#DFEAFB;">{{ shownCount }}</span>）</div>
+      <div style="margin-left:auto;display:flex;gap:6px;">
+        <button onClick="{{ setCard }}" title="卡片檢視" style="{{ cardBtnStyle }}">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1"></rect><rect x="9" y="1" width="6" height="6" rx="1"></rect><rect x="1" y="9" width="6" height="6" rx="1"></rect><rect x="9" y="9" width="6" height="6" rx="1"></rect></svg>
+        </button>
+        <button onClick="{{ setList }}" title="列表檢視" style="{{ listBtnStyle }}">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="1" y1="3" x2="15" y2="3"></line><line x1="1" y1="8" x2="15" y2="8"></line><line x1="1" y1="13" x2="15" y2="13"></line></svg>
+        </button>
+      </div>
+    </div>
+
+    <sc-if value="{{ modeIsCard }}" hint-placeholder-val="{{ true }}">
+      <div style="margin-top:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;">
+        <sc-for list="{{ items }}" as="store" hint-placeholder-count="6">
+          <div onClick="{{ store.open }}" style="background:#10141C;border:1px solid rgba(148,163,184,.12);border-radius:12px;padding:20px;cursor:pointer;transition:border-color .15s, box-shadow .15s, transform .15s;" style-hover="border-color:rgba(77,159,255,.6);box-shadow:0 0 0 1px rgba(77,159,255,.25),0 10px 34px rgba(0,0,0,.45);transform:translateY(-2px);">
+            <span style="display:inline-block;font-size:11.5px;padding:3px 11px;border-radius:999px;border:1px solid rgba(77,159,255,.45);color:#7ABAFF;background:rgba(77,159,255,.08);">{{ store.cat }}</span>
+            <div style="margin-top:11px;font-size:16.5px;font-weight:700;line-height:1.4;">{{ store.name }}</div>
+            <div style="margin-top:7px;font-size:13px;color:#8A94A6;line-height:1.6;">{{ store.dist }}｜{{ store.addr }}</div>
+            <div style="margin-top:7px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:#67718A;">{{ store.phone }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ modeIsList }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-top:22px;border:1px solid rgba(148,163,184,.12);border-radius:12px;overflow:hidden;">
+        <sc-for list="{{ items }}" as="store" hint-placeholder-count="6">
+          <div onClick="{{ store.open }}" style="display:flex;align-items:center;gap:18px;padding:15px 20px;background:#10141C;border-bottom:1px solid rgba(148,163,184,.08);cursor:pointer;" style-hover="background:#141a25;">
+            <span style="flex:0 0 auto;font-size:11.5px;padding:3px 11px;border-radius:999px;border:1px solid rgba(77,159,255,.45);color:#7ABAFF;background:rgba(77,159,255,.08);white-space:nowrap;">{{ store.cat }}</span>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:15px;font-weight:700;">{{ store.name }}</div>
+              <div style="margin-top:3px;font-size:12.5px;color:#8A94A6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ store.dist }}｜{{ store.addr }}</div>
+            </div>
+            <div style="flex:0 0 auto;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:#67718A;">{{ store.phone }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-top:60px;text-align:center;color:#5F6A7C;font-size:14px;">沒有符合條件的商店，試試其他關鍵字或分類。</div>
+    </sc-if>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="商店詳細" style="max-width:880px;margin:0 auto;padding:26px 28px 80px;">
+    <button onClick="{{ back }}" style="background:transparent;border:none;color:#4D9FFF;font-size:14px;cursor:pointer;padding:0;display:flex;align-items:center;gap:6px;" style-hover="color:#7ABAFF;">‹ 返回列表</button>
+    <div style="margin-top:20px;">
+      <span style="display:inline-block;font-size:12px;padding:4px 13px;border-radius:999px;border:1px solid rgba(77,159,255,.45);color:#7ABAFF;background:rgba(77,159,255,.08);">{{ selCat }}</span>
+      <h1 style="margin:12px 0 0;font-size:28px;font-weight:900;letter-spacing:.3px;">{{ selName }}</h1>
+    </div>
+    <div style="margin-top:22px;background:#10141C;border:1px solid rgba(148,163,184,.12);border-radius:12px;overflow:hidden;">
+      <div style="display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid rgba(148,163,184,.08);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4D9FFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+        <span style="font-size:14.5px;color:#C8D0DD;">{{ selAddr }}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid rgba(148,163,184,.08);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4D9FFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.4 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.6 2z"></path></svg>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#C8D0DD;">{{ selPhone }}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid rgba(148,163,184,.08);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4D9FFF" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path></svg>
+        <a href="{{ selWeb }}" target="_blank" style="font-size:14px;">{{ selWeb }}</a>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;padding:16px 20px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFB224" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+        <span style="font-size:14px;color:#C8D0DD;">合約期間：<span style="font-family:'IBM Plex Mono',monospace;">{{ selPeriod }}</span></span>
+      </div>
+    </div>
+    <div style="margin-top:30px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:2px;color:#FFB224;">折扣內容 / DISCOUNT</div>
+    <div style="margin-top:10px;background:#10141C;border:1px solid rgba(148,163,184,.12);border-radius:12px;padding:20px;font-size:14.5px;line-height:1.8;color:#C8D0DD;">※消費時需出示員工識別證，方可享有特約優惠。優惠內容請詳見附件。</div>
+    <div style="margin-top:30px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:2px;color:#FFB224;">優惠內容 / 附件</div>
+    <div style="margin-top:12px;display:flex;align-items:flex-end;gap:14px;">
+      <div onClick="{{ openLb }}" style="width:220px;height:150px;background:#F4F5F7;border-radius:8px;padding:14px;cursor:zoom-in;display:flex;gap:10px;border:1px solid rgba(148,163,184,.2);transition:box-shadow .15s;" style-hover="box-shadow:0 0 0 2px rgba(77,159,255,.6),0 10px 30px rgba(0,0,0,.5);">
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+          <div style="height:8px;width:70%;background:#C4CAD4;border-radius:2px;"></div>
+          <div style="height:5px;width:95%;background:#DDE1E8;border-radius:2px;"></div>
+          <div style="height:5px;width:88%;background:#DDE1E8;border-radius:2px;"></div>
+          <div style="height:5px;width:92%;background:#DDE1E8;border-radius:2px;"></div>
+          <div style="height:5px;width:60%;background:#DDE1E8;border-radius:2px;"></div>
+        </div>
+        <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <div style="background:#D8DCE4;border-radius:3px;"></div>
+          <div style="background:#E4E7EC;border-radius:3px;"></div>
+          <div style="background:#E4E7EC;border-radius:3px;"></div>
+          <div style="background:#D8DCE4;border-radius:3px;"></div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:#5F6A7C;">點擊放大檢視</div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ lightbox }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeLb }}" style="position:fixed;inset:0;z-index:100;background:rgba(4,6,10,.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:32px;">
+    <div onClick="{{ stop }}" style="position:relative;width:min(760px,92vw);background:#F4F5F7;border-radius:12px;padding:32px;box-shadow:0 30px 80px rgba(0,0,0,.6);">
+      <button onClick="{{ closeLb }}" style="position:absolute;top:-14px;right:-14px;width:34px;height:34px;border-radius:999px;border:1px solid rgba(148,163,184,.3);background:#11151D;color:#E6EBF2;font-size:15px;cursor:pointer;line-height:1;" style-hover="border-color:#4D9FFF;color:#4D9FFF;">✕</button>
+      <div style="font-size:13px;color:#3A4150;font-weight:700;margin-bottom:16px;">{{ selName }}｜優惠內容附件</div>
+      <div style="display:flex;gap:24px;">
+        <div style="flex:1;display:flex;flex-direction:column;gap:10px;">
+          <div style="height:12px;width:65%;background:#B7BEC9;border-radius:3px;"></div>
+          <div style="height:7px;width:96%;background:#D5D9E0;border-radius:2px;"></div>
+          <div style="height:7px;width:90%;background:#D5D9E0;border-radius:2px;"></div>
+          <div style="height:7px;width:93%;background:#D5D9E0;border-radius:2px;"></div>
+          <div style="height:7px;width:85%;background:#D5D9E0;border-radius:2px;"></div>
+          <div style="height:7px;width:91%;background:#D5D9E0;border-radius:2px;"></div>
+          <div style="height:7px;width:55%;background:#D5D9E0;border-radius:2px;"></div>
+        </div>
+        <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div style="aspect-ratio:4/3;background:#CBD1DA;border-radius:5px;"></div>
+          <div style="aspect-ratio:4/3;background:#DDE1E8;border-radius:5px;"></div>
+          <div style="aspect-ratio:4/3;background:#DDE1E8;border-radius:5px;"></div>
+          <div style="aspect-ratio:4/3;background:#CBD1DA;border-radius:5px;"></div>
+        </div>
+      </div>
+      <div style="margin-top:20px;font-size:11.5px;color:#8A94A6;">示意附件——實際優惠內容以商店提供之檔案為準</div>
+    </div>
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;defaultScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;login&quot;,&quot;options&quot;:[&quot;login&quot;,&quot;list&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;原型&quot;},&quot;showRefreshNote&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;原型&quot;}}">
+class Component extends DCLogic {
+  state = { screen: null, sel: null, query: '', cat: '全部', district: '全部行政區', mode: null, lightbox: false, rid: true, rpw: true };
+  get stores() {
+    const p = '2026-01-20 ~ 2026-12-20', w = 'https://www.pec21c.com.tw/';
+    return [
+      { cat: '食品餐飲', name: '21PLUS-台中中友門市', dist: '北區', addr: '台中市北區三民路三段161號B棟B3', phone: '04-22270521', web: w, period: p },
+      { cat: '食品餐飲', name: '21PLUS-台中南屯門市', dist: '南屯區', addr: '台中市南屯區文心路一段93號1樓', phone: '04-24715621', web: w, period: p },
+      { cat: '食品餐飲', name: '21PLUS-台中大遠百門市', dist: '西屯區', addr: '台中市西屯區臺灣大道三段251號12樓', phone: '04-22523521', web: w, period: p },
+      { cat: '食品餐飲', name: '21PLUS-台中新時代門市', dist: '東區', addr: '台中市東區復興路四段186號B1', phone: '04-22216621', web: w, period: p },
+      { cat: '食品餐飲', name: '21PLUS-台中昌平門市', dist: '北屯區', addr: '台中市北屯區昌平路一段352-1號1樓', phone: '04-22475721', web: w, period: p },
+      { cat: '食品餐飲', name: '21PLUS-太平中山門市', dist: '太平區', addr: '台中市太平區中山路三段150、152號1樓', phone: '04-23913021', web: w, period: p },
+      { cat: '食品餐飲', name: '21PLUS-梧棲三井門市', dist: '梧棲區', addr: '台中市梧棲區臺灣大道十段168號1樓', phone: '04-26561521', web: w, period: p },
+      { cat: '食品餐飲', name: '21PLUS-豐原中正門市', dist: '豐原區', addr: '台中市豐原區中正路16、18號1樓', phone: '04-25231021', web: w, period: p },
+      { cat: '行車運輸', name: 'AVIS艾維士租車-台中建國服務站', dist: '西區', addr: '台中市西區建國路71號', phone: '02-66206620', web: 'https://www.avis-taiwan.com/', period: p },
+      { cat: '行車運輸', name: 'AVIS艾維士租車-台中高鐵站', dist: '烏日區', addr: '台中市烏日區高鐵東一路26號2樓', phone: '02-66206620轉140', web: 'https://www.avis-taiwan.com/', period: p },
+      { cat: '食品餐飲', name: 'DOJA小仁泉極品豆漿-中科西屯店', dist: '西屯區', addr: '台中市西屯區西屯路三段159-69號', phone: '04-24610169', web: 'https://www.doja.com.tw/', period: p },
+      { cat: '育才學術', name: 'EF國際文教機構-台中辦事處', dist: '西屯區', addr: '台中市西屯區文心路二段201號18樓-5', phone: '04-22597888', web: 'https://www.ef.com.tw/', period: p },
+      { cat: '食品餐飲', name: 'EMPEROR皇樓-台中三民店', dist: '中區', addr: '台中市中區三民路二段76號', phone: '04-22216966', web: 'https://www.emperor1972.com.tw/', period: p }
+    ];
+  }
+  nav(patch) { this.setState(patch); window.scrollTo(0, 0); }
+  renderVals() {
+    const s = this.state;
+    const screen = s.screen ?? (this.props.defaultScreen ?? 'login');
+    const mode = s.mode ?? 'card';
+    const q = s.query.trim();
+    const filtered = this.stores.filter(x =>
+      (s.cat === '全部' || x.cat === s.cat) &&
+      (s.district === '全部行政區' || x.dist === s.district) &&
+      (!q || x.name.includes(q) || x.addr.includes(q)));
+    const catDefs = [['全部', null], ['食品餐飲', 214], ['衣著配件', 31], ['住屋居家', 26], ['行車運輸', 39], ['育才學術', 99], ['樂在休閒', 140], ['醫療保健', 143], ['百貨購物', 111], ['資訊通信', 7], ['其他', 7]];
+    const chipBase = { padding: '7px 15px', borderRadius: '999px', border: '1px solid rgba(148,163,184,.18)', cursor: 'pointer', fontSize: '13px', display: 'inline-flex', gap: '7px', alignItems: 'center', background: 'transparent', color: '#8A94A6', whiteSpace: 'nowrap', transition: 'all .15s' };
+    const cats = catDefs.map(([name, n]) => ({
+      name, n, hasN: n != null,
+      style: name === s.cat
+        ? Object.assign({}, chipBase, { border: '1px solid rgba(77,159,255,.7)', color: '#DFEAFB', background: 'rgba(77,159,255,.12)', boxShadow: '0 0 14px rgba(77,159,255,.18)' })
+        : chipBase,
+      select: () => this.setState({ cat: name })
+    }));
+    const items = filtered.map(x => Object.assign({}, x, { open: () => this.nav({ screen: 'detail', sel: x }) }));
+    const modeBtn = m => ({
+      width: '34px', height: '30px', display: 'grid', placeItems: 'center', borderRadius: '7px', cursor: 'pointer',
+      border: '1px solid ' + (mode === m ? 'rgba(77,159,255,.7)' : 'rgba(148,163,184,.18)'),
+      background: mode === m ? 'rgba(77,159,255,.12)' : 'transparent',
+      color: mode === m ? '#4D9FFF' : '#67718A'
+    });
+    const sel = s.sel || this.stores[0];
+    return {
+      isLogin: screen === 'login', isList: screen === 'list', isDetail: screen === 'detail',
+      isApp: screen !== 'login',
+      showNote: this.props.showRefreshNote ?? true,
+      query: s.query, district: s.district, cats, items,
+      districts: ['全部行政區', '中區', '北區', '北屯區', '南屯區', '西區', '西屯區', '東區', '太平區', '烏日區', '梧棲區', '豐原區'],
+      shownCount: filtered.length, isEmpty: filtered.length === 0,
+      modeIsCard: mode === 'card', modeIsList: mode === 'list',
+      cardBtnStyle: modeBtn('card'), listBtnStyle: modeBtn('list'),
+      lightbox: s.lightbox,
+      selName: sel.name, selCat: sel.cat, selAddr: sel.addr, selPhone: sel.phone, selWeb: sel.web, selPeriod: sel.period,
+      rid: s.rid, rpw: s.rpw,
+      toggleRid: () => this.setState(t => ({ rid: !t.rid })),
+      toggleRpw: () => this.setState(t => ({ rpw: !t.rpw })),
+      login: () => this.nav({ screen: 'list' }),
+      logout: () => this.nav({ screen: 'login', sel: null, lightbox: false }),
+      back: () => this.nav({ screen: 'list', lightbox: false }),
+      onQuery: e => this.setState({ query: e.target.value }),
+      onDistrict: e => this.setState({ district: e.target.value }),
+      setCard: () => this.setState({ mode: 'card' }),
+      setList: () => this.setState({ mode: 'list' }),
+      openLb: () => this.setState({ lightbox: true }),
+      closeLb: () => this.setState({ lightbox: false }),
+      stop: e => e.stopPropagation(),
+      noop: () => {}
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -4,14 +4,14 @@
  * 由 API 寫入 Atlas。全程走 443，不受公司防火牆 27017 封鎖影響。
  *
  * 用法：
- *   SEED_KEY='Render上設定的JWT_SECRET' node src/seed-remote.js [API網址]
- *   （API 網址預設 https://pouchen-eats.onrender.com）
+ *   SEED_KEY='<Cloud Run 上的 JWT_SECRET>' node src/seed-remote.js [API網址]
+ *   （預設直接打 Cloud Run；也可用 SEED_API 環境變數覆寫）
  *   users.csv 放在專案根目錄，格式：empNo,name[,role]，會一併匯入
  */
 const fs = require('fs');
 const path = require('path');
 
-const API = process.argv[2] || 'https://pouchen-eats.onrender.com';
+const API = process.argv[2] || process.env.SEED_API || 'https://pouchen-eats-api-742235866384.asia-east1.run.app';
 const KEY = process.env.SEED_KEY;
 if (!KEY) { console.error('請設定 SEED_KEY（= Render 上的 JWT_SECRET）'); process.exit(1); }
 

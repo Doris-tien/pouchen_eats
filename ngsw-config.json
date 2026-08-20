@@ -25,16 +25,28 @@
           "/**/*.(svg|cur|jpg|jpeg|png|apng|webp|avif|gif|otf|ttf|woff|woff2)"
         ]
       }
+    },
+    {
+      "name": "fonts",
+      "installMode": "lazy",
+      "updateMode": "prefetch",
+      "resources": {
+        "urls": [
+          "https://fonts.googleapis.com/**",
+          "https://fonts.gstatic.com/**"
+        ]
+      }
     }
   ],
   "dataGroups": [
     {
       "name": "api-meta",
       "urls": [
-        "/api/stores/meta"
+        "/api/stores/meta",
+        "https://**.run.app/api/stores/meta"
       ],
       "cacheConfig": {
-        "maxSize": 2,
+        "maxSize": 4,
         "maxAge": "1d",
         "timeout": "8s",
         "strategy": "freshness"
@@ -44,10 +56,12 @@
       "name": "api-stores",
       "urls": [
         "/api/stores",
-        "/api/stores/**"
+        "/api/stores/**",
+        "https://**.run.app/api/stores",
+        "https://**.run.app/api/stores/**"
       ],
       "cacheConfig": {
-        "maxSize": 300,
+        "maxSize": 400,
         "maxAge": "12h",
         "timeout": "8s",
         "strategy": "freshness"

@@ -1,6 +1,6 @@
 {
   "/api": {
-    "target": "https://pouchen-eats.onrender.com",
+    "target": "https://pouchen-eats-api-742235866384.asia-east1.run.app",
     "secure": true,
     "changeOrigin": true
   }

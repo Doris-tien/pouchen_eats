@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, HostListener, inject, input, signal } from '@angular/core';
 import { Location } from '@angular/common';
 import { StoresService } from '../../core/stores.service';
 import { Store } from '../../core/types';
@@ -7,53 +7,70 @@ import { Store } from '../../core/types';
   selector: 'app-store-detail',
   standalone: true,
   template: `
-    <button class="back" (click)="back()">‹ 返回</button>
+    <button class="back" (click)="back()">‹ 返回列表</button>
 
     @if (store(); as s) {
       <article>
-        <div class="cat">{{ s.category }}</div>
+        <span class="cat">{{ s.category }}</span>
         <h1>{{ s.name }}</h1>
 
         <div class="info">
-          <a class="row" [href]="mapUrl(s.address)" target="_blank" rel="noopener">
-            <span class="ico">📍</span>{{ s.address }}
+          <a class="line" [href]="mapUrl(s.address)" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" />
+            </svg>
+            <span>{{ s.address }}</span>
           </a>
-          <a class="row" [href]="'tel:' + s.phone"><span class="ico">📞</span>{{ s.phone }}</a>
+
+          <a class="line" [href]="'tel:' + s.phone">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.4 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.6 2z" />
+            </svg>
+            <span class="mono">{{ s.phone }}</span>
+          </a>
+
           @if (s.website) {
-            <a class="row" [href]="s.website" target="_blank" rel="noopener">
-              <span class="ico">🌐</span>{{ s.website }}
+            <a class="line" [href]="s.website" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round">
+                <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
+              </svg>
+              <span class="link">{{ s.website }}</span>
             </a>
           }
+
           @if (s.contractRaw) {
-            <p class="row muted"><span class="ico">📅</span>合約期間：{{ s.contractRaw }}</p>
+            <div class="line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.8" stroke-linecap="round">
+                <rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" />
+              </svg>
+              <span>合約期間：<span class="mono">{{ s.contractRaw }}</span></span>
+            </div>
           }
         </div>
 
         @if (s.discount) {
-          <section>
-            <h2>折扣內容</h2>
-            <pre>{{ s.discount }}</pre>
-          </section>
+          <div class="tag">折扣內容 / DISCOUNT</div>
+          <div class="panel"><pre>{{ s.discount }}</pre></div>
         }
 
-        @if (s.images.length) {
-          <section>
-            <h2>優惠內容{{ s.discount ? '（附件）' : '' }}</h2>
-            <div class="imgs">
-              @for (img of fullImages(s); track img) {
-                <a [href]="img" target="_blank" rel="noopener">
-                  <img [src]="thumbOf(img)" loading="lazy" alt="優惠內容圖片" (error)="imgFallback($event, img)" />
-                </a>
-              }
-            </div>
-          </section>
+        @if (fullImages(s).length) {
+          <div class="tag">優惠內容 / 附件</div>
+          <div class="atts">
+            @for (img of fullImages(s); track img; let i = $index) {
+              <button class="thumb" (click)="open(i)" [attr.aria-label]="'放大檢視第 ' + (i + 1) + ' 張附件'">
+                <img [src]="thumbOf(img)" loading="lazy" alt="優惠內容附件"
+                     (error)="imgFallback($event, img)" />
+              </button>
+            }
+            <span class="zoomhint">點擊放大檢視</span>
+          </div>
         }
 
         @if (s.description) {
-          <section>
-            <h2>商店說明</h2>
-            <pre>{{ s.description }}</pre>
-          </section>
+          <div class="tag">商店說明 / ABOUT</div>
+          <div class="panel"><pre>{{ s.description }}</pre></div>
         }
       </article>
     } @else if (notFound()) {
@@ -61,25 +78,93 @@ import { Store } from '../../core/types';
     } @else {
       <p class="empty">載入中…</p>
     }
+
+    <!-- 附件放大：dialog（不另開分頁） -->
+    @if (lightbox() >= 0 && store()) {
+      <div class="overlay" (click)="close()">
+        <div class="doc" (click)="$event.stopPropagation()">
+          <button class="close" (click)="close()" aria-label="關閉">✕</button>
+          <div class="doctitle">{{ store()!.name }}｜優惠內容附件</div>
+
+          <img class="docimg" [src]="fullImages(store()!)[lightbox()]" alt="優惠內容附件" />
+
+          @if (fullImages(store()!).length > 1) {
+            <div class="pager">
+              <button (click)="prev()" [disabled]="lightbox() === 0" aria-label="上一張">‹</button>
+              <span class="mono">{{ lightbox() + 1 }} / {{ fullImages(store()!).length }}</span>
+              <button (click)="next()" [disabled]="lightbox() === fullImages(store()!).length - 1"
+                      aria-label="下一張">›</button>
+            </div>
+          }
+          <div class="docnote">實際優惠內容以商店提供之檔案為準</div>
+        </div>
+      </div>
+    }
   `,
   styles: `
-    .back { background: none; border: 0; color: var(--accent); font-size: 1rem; padding: 12px 0; cursor: pointer; }
-    .cat { display: inline-block; font-size: .75rem; color: var(--accent); border: 1px solid currentColor;
-      padding: 2px 10px; border-radius: 999px; }
-    h1 { margin: 8px 0 16px; font-size: 1.4rem; }
-    .info { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 6px 16px; }
-    .row { display: flex; gap: 10px; align-items: baseline; padding: 10px 0; text-decoration: none;
-      color: inherit; border-bottom: 1px solid var(--border); font-size: .95rem; word-break: break-all; }
+    :host { display: block; max-width: 880px; margin: 0 auto; padding: 26px 28px 80px; }
+    @media (max-width: 640px) { :host { padding: 20px 16px 80px; } }
+
+    .back { background: transparent; border: none; color: var(--accent); font-size: 14px;
+      cursor: pointer; padding: 0; }
+    .back:hover { color: var(--accent-hover); }
+
+    .cat { display: inline-block; margin-top: 20px; font-size: 12px; padding: 4px 13px;
+      border-radius: var(--radius-pill); border: 1px solid var(--accent-line);
+      color: var(--accent-hover); background: rgba(77,159,255,.08); }
+    h1 { margin: 12px 0 0; font-size: 28px; font-weight: 900; letter-spacing: .3px; line-height: 1.3; }
+    @media (max-width: 640px) { h1 { font-size: 23px; } }
+
+    .info { margin-top: 22px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius-card); overflow: hidden; }
+    .line { display: flex; align-items: center; gap: 14px; padding: 16px 20px;
+      border-bottom: 1px solid var(--hairline); text-decoration: none; color: var(--text-2);
+      font-size: 14.5px; word-break: break-all; }
     .info > :last-child { border-bottom: 0; }
-    .ico { flex: 0 0 auto; }
-    .muted { color: var(--muted); margin: 0; }
-    h2 { font-size: 1rem; color: var(--accent); margin: 24px 0 8px; }
-    pre { white-space: pre-wrap; word-break: break-word; font-family: inherit; background: var(--card);
-      border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin: 0; font-size: .95rem;
-      line-height: 1.7; }
-    .imgs { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
-    .imgs img { width: 100%; border-radius: 10px; border: 1px solid var(--border); display: block; }
+    .line svg { flex: 0 0 auto; width: 16px; height: 16px; }
+    .line .link { color: var(--accent); font-size: 14px; }
+    .line .mono { font-size: 14px; }
+
+    .tag { margin-top: 30px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 2px;
+      color: var(--amber); }
+    .panel { margin-top: 10px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius-card); padding: 20px; }
+    .panel pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: inherit;
+      font-size: 14.5px; line-height: 1.8; color: var(--text-2); }
+
+    /* 附件縮圖 */
+    .atts { margin-top: 12px; display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+    .thumb { width: 220px; height: 150px; padding: 0; border-radius: 8px; overflow: hidden;
+      border: 1px solid var(--border-strong); background: #F4F5F7; cursor: zoom-in;
+      transition: box-shadow .15s; }
+    .thumb:hover { box-shadow: 0 0 0 2px rgba(77,159,255,.6), 0 10px 30px rgb(0 0 0 / 50%); }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .zoomhint { font-size: 12px; color: var(--muted); }
+
     .empty { text-align: center; color: var(--muted); padding: 48px 0; }
+
+    /* dialog */
+    .overlay { position: fixed; inset: 0; z-index: 100; background: rgba(4,6,10,.82);
+      backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center;
+      padding: 32px; }
+    @media (max-width: 640px) { .overlay { padding: 16px; } }
+    .doc { position: relative; width: min(760px, 92vw); max-height: 88vh; overflow: auto;
+      background: #F4F5F7; border-radius: var(--radius-card); padding: 32px;
+      box-shadow: 0 30px 80px rgb(0 0 0 / 60%); }
+    @media (max-width: 640px) { .doc { padding: 20px; } }
+    .close { position: absolute; top: -14px; right: -14px; width: 34px; height: 34px;
+      border-radius: var(--radius-pill); border: 1px solid rgba(148,163,184,.3);
+      background: #11151D; color: var(--text); font-size: 15px; cursor: pointer; line-height: 1; }
+    .close:hover { border-color: var(--accent); color: var(--accent); }
+    @media (max-width: 640px) { .close { top: 8px; right: 8px; } }
+    .doctitle { font-size: 13px; color: #3A4150; font-weight: 700; margin-bottom: 16px; }
+    .docimg { display: block; width: 100%; height: auto; border-radius: 6px; background: #fff; }
+    .pager { margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 16px;
+      font-size: 13px; color: #3A4150; }
+    .pager button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #C4CAD4;
+      background: #fff; color: #3A4150; font-size: 18px; line-height: 1; cursor: pointer; }
+    .pager button:disabled { opacity: .35; cursor: default; }
+    .docnote { margin-top: 16px; font-size: 11.5px; color: #8A94A6; }
   `,
 })
 export class StoreDetailComponent {
@@ -89,27 +174,57 @@ export class StoreDetailComponent {
 
   store = signal<Store | null>(null);
   notFound = signal(false);
-
-  constructor() {
-    // input() 在建構後才有值，改用 effect 較繁瑣；直接在 ngOnInit 讀取
-  }
+  /** 目前放大的附件索引；-1 表示 dialog 關閉 */
+  lightbox = signal(-1);
 
   ngOnInit(): void {
+    // 路由的自動捲動已關閉（列表要自己還原位置），所以明細頁自行捲到頂端
+    window.scrollTo({ top: 0, behavior: 'auto' });
     this.stores.get(this.id()).subscribe({
       next: s => this.store.set(s),
       error: () => this.notFound.set(true),
     });
   }
 
-  back(): void { this.location.back(); }
-
-  mapUrl(address: string): string {
-    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('台中市' + address.replace(/^台中市/, ''));
+  ngOnDestroy(): void {
+    document.body.style.overflow = ''; // 保險：離開頁面時確保捲動解鎖
   }
 
-  /** 大圖清單（去掉 -thumb 的檔案） */
+  back(): void { this.location.back(); }
+
+  open(i: number): void {
+    this.lightbox.set(i);
+    document.body.style.overflow = 'hidden'; // dialog 開啟時鎖住背景捲動
+  }
+
+  close(): void {
+    this.lightbox.set(-1);
+    document.body.style.overflow = '';
+  }
+
+  prev(): void { if (this.lightbox() > 0) this.lightbox.update(v => v - 1); }
+
+  next(): void {
+    const max = this.fullImages(this.store()!).length - 1;
+    if (this.lightbox() < max) this.lightbox.update(v => v + 1);
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onKey(e: KeyboardEvent): void {
+    if (this.lightbox() < 0) return;
+    if (e.key === 'Escape') this.close();
+    else if (e.key === 'ArrowLeft') this.prev();
+    else if (e.key === 'ArrowRight') this.next();
+  }
+
+  mapUrl(address: string): string {
+    return 'https://www.google.com/maps/search/?api=1&query=' +
+      encodeURIComponent('台中市' + address.replace(/^台中市/, ''));
+  }
+
+  /** 大圖清單（排除 -thumb 檔） */
   fullImages(s: Store): string[] {
-    return s.images.filter(i => !i.includes('-thumb.'));
+    return (s.images || []).filter(i => !i.includes('-thumb.'));
   }
 
   /** 對應縮圖路徑；載入失敗時 fallback 回大圖 */
@@ -119,6 +234,6 @@ export class StoreDetailComponent {
 
   imgFallback(ev: Event, full: string): void {
     const el = ev.target as HTMLImageElement;
-    if (el.src !== location.origin + full) el.src = full;
+    if (!el.src.endsWith(full)) el.src = full;
   }
 }
