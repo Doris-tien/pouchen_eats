@@ -30,7 +30,8 @@ const USERS = path.join(__dirname, '..', '..', 'users.csv');
   if (fs.existsSync(USERS)) {
     const users = fs.readFileSync(USERS, 'utf8').split('\n').map(l => l.trim()).filter(Boolean)
       .map(l => { const [empNo, name, role] = l.split(',').map(x => (x || '').trim()); return { empNo, name, role }; })
-      .filter(u => u.empNo && u.empNo !== 'empNo');
+      .filter(u => u.empNo && /^[A-Za-z0-9_-]+$/.test(u.empNo)
+        && !['empno', 'id', 'employeeid', 'staffid'].includes(u.empNo.toLowerCase())); // 排除標題列與雜訊
     console.log(`已匯入 ${await importUsers(db, users)} 位使用者`);
   }
   process.exit(0);

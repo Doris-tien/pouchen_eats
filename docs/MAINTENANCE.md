@@ -156,17 +156,29 @@ Database → Browse Collections → `pouchen_eats` → `users` → 用 `{ empNo:
 
 ## 4. 新增使用者
 
-編輯專案根目錄的 `users.csv`（格式 `工號,姓名[,role]`，`role` 填 `admin` 才有管理身分）：
+編輯**專案根目錄**的 `users.csv`（格式 `工號,姓名[,role]`，`role` 填 `admin` 才有管理身分）：
 
 ```
 工號,姓名
-10001830,王小明
-10002267,李小華
+10001830,田雅奇,admin
+10002267,李仁傑
+10009999,王小明
 ```
 
-然後：
+（第一行標題可留可不留，會自動略過。）
+
+然後匯入——`--users-only` 表示只送名單、不重傳 817 家商店資料，快很多：
+
 ```bash
-cd server && SEED_KEY='<JWT_SECRET>' node src/seed-remote.js && cd ..
+cd ~/Documents/03_Highly_Confidentail/pouchen_eats/server
+SEED_KEY=$(grep '^JWT_SECRET=' .env | cut -d= -f2-) node src/seed-remote.js --users-only
+```
+
+（不想用 `grep` 讀 .env 的話，直接寫 `SEED_KEY='那串長亂數'` 也可以。）
+
+匯入後確認：
+```bash
+SEED_KEY=$(grep '^JWT_SECRET=' .env | cut -d= -f2-) node src/manage-users.js list
 ```
 
 - 名單可以累加，重跑很安全：**已啟用的人密碼不會被重設**。

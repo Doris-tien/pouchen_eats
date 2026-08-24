@@ -5,25 +5,30 @@
  *
  * 用法：
  *   SEED_KEY='<Cloud Run 上的 JWT_SECRET>' node src/seed-remote.js [API網址]
+ *   SEED_KEY='...' node src/seed-remote.js --users-only     # 只匯入 users.csv，不上傳商店資料
  *   （預設直接打 Cloud Run；也可用 SEED_API 環境變數覆寫）
  *   users.csv 放在專案根目錄，格式：empNo,name[,role]，會一併匯入
  */
 const fs = require('fs');
 const path = require('path');
 
-const API = process.argv[2] || process.env.SEED_API || 'https://pouchen-eats-api-742235866384.asia-east1.run.app';
+const args = process.argv.slice(2);
+const USERS_ONLY = args.includes('--users-only');
+const API = args.find(a => a.startsWith('http')) || process.env.SEED_API
+  || 'https://pouchen-eats-api-742235866384.asia-east1.run.app';
 const KEY = process.env.SEED_KEY;
-if (!KEY) { console.error('請設定 SEED_KEY（= Render 上的 JWT_SECRET）'); process.exit(1); }
+if (!KEY) { console.error('請設定 SEED_KEY（= Cloud Run 上的 JWT_SECRET）'); process.exit(1); }
 
 const RAW = path.join(__dirname, '..', '..', 'data', 'stores.raw.json');
 const USERS = path.join(__dirname, '..', '..', 'users.csv');
 
 (async () => {
-  const stores = JSON.parse(fs.readFileSync(RAW, 'utf8'));
+  // --users-only：只匯入名單，不上傳商店資料（新增同事時用，快很多也不需要 data/ 檔案）
+  const stores = USERS_ONLY ? null : JSON.parse(fs.readFileSync(RAW, 'utf8'));
 
   // 若本機已有轉好的圖，順便掛上 images 路徑
   const imgRoot = path.join(__dirname, '..', '..', 'public', 'assets', 'img');
-  if (fs.existsSync(imgRoot)) {
+  if (stores && fs.existsSync(imgRoot)) {
     for (const s of Object.values(stores)) {
       const dir = path.join(imgRoot, String(s.id));
       if (!fs.existsSync(dir)) continue;
@@ -38,16 +43,24 @@ const USERS = path.join(__dirname, '..', '..', 'users.csv');
   if (fs.existsSync(USERS)) {
     users = fs.readFileSync(USERS, 'utf8').split('\n').map(l => l.trim()).filter(Boolean)
       .map(l => { const [empNo, name, role] = l.split(',').map(x => (x || '').trim()); return { empNo, name, role }; })
-      .filter(u => u.empNo && u.empNo !== 'empNo');
+      .filter(u => u.empNo && /^[A-Za-z0-9_-]+$/.test(u.empNo)
+        && !['empno', 'id', 'employeeid', 'staffid'].includes(u.empNo.toLowerCase())); // 排除標題列與雜訊
   }
 
-  console.log(`送出 ${Object.keys(stores).length} 家商店${users ? `、${users.length} 位使用者` : ''} → ${API}`);
-  console.log('（免費方案若在休眠，喚醒可能要等 30-60 秒…）');
+  if (USERS_ONLY && !users) { console.error('找不到 users.csv（要放在專案根目錄）'); process.exit(1); }
+
+  const what = [stores ? `${Object.keys(stores).length} 家商店` : null, users ? `${users.length} 位使用者` : null]
+    .filter(Boolean).join('、');
+  console.log(`送出 ${what} → ${API}`);
+
+  const payload = {};
+  if (stores) payload.stores = stores;
+  if (users) payload.users = users;
 
   const r = await fetch(API + '/api/admin/seed', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-seed-key': KEY },
-    body: JSON.stringify({ stores, users }),
+    body: JSON.stringify(payload),
   });
   const out = await r.json().catch(() => ({}));
   if (!r.ok) { console.error('失敗:', r.status, out); process.exit(1); }
