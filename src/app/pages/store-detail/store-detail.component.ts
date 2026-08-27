@@ -1,7 +1,9 @@
 import { Component, HostListener, inject, input, signal } from '@angular/core';
 import { Location } from '@angular/common';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { StoresService } from '../../core/stores.service';
 import { Store } from '../../core/types';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-store-detail',
@@ -11,7 +13,20 @@ import { Store } from '../../core/types';
 
     @if (store(); as s) {
       <article>
-        <span class="cat">{{ s.category }}</span>
+        <div class="headrow">
+          <span class="cat">{{ s.category }}</span>
+          @if (s.priceLevel) {
+            <span class="price mono" title="Google 地圖上的價位等級">{{ priceText(s.priceLevel) }}</span>
+          }
+          @if (s.rating) {
+            <span class="rating mono" title="Google 地圖評分">★ {{ s.rating }}<span class="rc">({{ s.ratingCount }})</span></span>
+          }
+          @if (s.businessStatus === 'CLOSED_PERMANENTLY') { <span class="closed">永久歇業</span> }
+          @else if (s.businessStatus === 'CLOSED_TEMPORARILY') { <span class="paused">暫停營業</span> }
+        </div>
+        @if (s.businessStatus === 'CLOSED_PERMANENTLY') {
+          <p class="closednote">此店家已永久歇業（依 Google 地圖資訊），特約優惠可能已無法使用。</p>
+        }
         <h1>{{ s.name }}</h1>
 
         <div class="info">
@@ -72,6 +87,14 @@ import { Store } from '../../core/types';
           <div class="tag">商店說明 / ABOUT</div>
           <div class="panel"><pre>{{ s.description }}</pre></div>
         }
+
+        @if (mapUrlSafe()) {
+          <div class="tag">店家位置 / LOCATION</div>
+          <div class="mapbox">
+            <iframe [src]="mapUrlSafe()" loading="lazy" allowfullscreen
+                    referrerpolicy="no-referrer-when-downgrade" title="店家位置地圖"></iframe>
+          </div>
+        }
       </article>
     } @else if (notFound()) {
       <p class="empty">找不到這家商店，可能已下架</p>
@@ -109,9 +132,18 @@ import { Store } from '../../core/types';
       cursor: pointer; padding: 0; }
     .back:hover { color: var(--accent-hover); }
 
-    .cat { display: inline-block; margin-top: 20px; font-size: 12px; padding: 4px 13px;
+    .headrow { margin-top: 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .cat { display: inline-block; font-size: 12px; padding: 4px 13px;
       border-radius: var(--radius-pill); border: 1px solid var(--accent-line);
       color: var(--accent-hover); background: rgba(77,159,255,.08); }
+    .price { font-size: 12.5px; color: var(--amber); letter-spacing: 1px; }
+    .rating { font-size: 12.5px; color: var(--text-3); }
+    .rating .rc { margin-left: 3px; font-size: 11px; color: var(--muted); }
+    .closed, .paused { display: inline-block; font-size: 11.5px; padding: 3px 11px;
+      border-radius: var(--radius-pill); }
+    .closed { border: 1px solid rgba(255,107,107,.5); color: #FF8787; background: rgba(255,107,107,.1); }
+    .paused { border: 1px solid rgba(255,178,36,.5); color: var(--amber); background: rgba(255,178,36,.1); }
+    .closednote { margin: 10px 0 0; font-size: 13px; color: #FF8787; }
     h1 { margin: 12px 0 0; font-size: 28px; font-weight: 900; letter-spacing: .3px; line-height: 1.3; }
     @media (max-width: 640px) { h1 { font-size: 23px; } }
 
@@ -143,6 +175,12 @@ import { Store } from '../../core/types';
 
     .empty { text-align: center; color: var(--muted); padding: 48px 0; }
 
+    /* 嵌入地圖 */
+    .mapbox { margin-top: 10px; border: 1px solid var(--border); border-radius: var(--radius-card);
+      overflow: hidden; background: var(--panel); }
+    .mapbox iframe { display: block; width: 100%; height: 320px; border: 0; }
+    @media (max-width: 640px) { .mapbox iframe { height: 260px; } }
+
     /* dialog */
     .overlay { position: fixed; inset: 0; z-index: 100; background: rgba(4,6,10,.82);
       backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center;
@@ -172,18 +210,41 @@ export class StoreDetailComponent {
   private stores = inject(StoresService);
   private location = inject(Location);
 
+  private sanitizer = inject(DomSanitizer);
+
   store = signal<Store | null>(null);
   notFound = signal(false);
   /** 目前放大的附件索引；-1 表示 dialog 關閉 */
   lightbox = signal(-1);
+  /** 嵌入地圖網址（iframe src 需經 sanitizer 標記信任）；無金鑰時為 null 不顯示 */
+  mapUrlSafe = signal<SafeResourceUrl | null>(null);
 
   ngOnInit(): void {
     // 路由的自動捲動已關閉（列表要自己還原位置），所以明細頁自行捲到頂端
     window.scrollTo({ top: 0, behavior: 'auto' });
     this.stores.get(this.id()).subscribe({
-      next: s => this.store.set(s),
+      next: s => {
+        this.store.set(s);
+        this.buildMapUrl(s);
+      },
       error: () => this.notFound.set(true),
     });
+  }
+
+  /** Maps Embed API（免費不限次數）。有 placeId 用 placeId 最準，否則用地址查詢 */
+  private buildMapUrl(s: Store): void {
+    const key = environment.mapsEmbedKey;
+    if (!key) return; // 金鑰未設定就不顯示地圖區塊
+    const q = s.placeId
+      ? `place_id:${s.placeId}`
+      : '台中市' + s.address.replace(/^台中市/, '');
+    const url = `https://www.google.com/maps/embed/v1/place?key=${key}&q=${encodeURIComponent(q)}&language=zh-TW&zoom=16`;
+    this.mapUrlSafe.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
+  }
+
+  /** 價位等級 → $ 符號 */
+  priceText(level: number): string {
+    return '$'.repeat(Math.min(Math.max(level, 1), 4));
   }
 
   ngOnDestroy(): void {

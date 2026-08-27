@@ -26,7 +26,7 @@
 2. F12 → Application → Cookies → `https://pouchen.benefit.com.tw`
 3. 複製 `PHPSESSID` 的值
 
-> Cookie 只放在指令的環境變數裡，不要寫進任何檔案。Session 很容易過期，中途失敗就重新取一次再跑（腳本會自動續跑）。
+> Cookie 可寫在專案根目錄 `.env` 的 `PE_COOKIE=...`（該檔不進 git），或用環境變數帶。Session 很容易過期，中途失敗就重新取一次再跑（腳本會自動續跑）。
 
 ### 步驟 1：重抓完整店家清單（確認有無新店家）
 原站台中目前共 **817 家 / 52 頁**。列表頁**不能**用 GET 抓（會被強制登出），要用 POST 分頁。
@@ -84,11 +84,11 @@ console.log('新增',add,'家骨架，總計',Object.keys(d).length);
 ### 步驟 2：抓明細（文字＋附件）
 ```bash
 # 只想更新新店家 → 直接跑（腳本會跳過已標記 _t:3 的）
-PE_COOKIE='PHPSESSID=...' node scraper/fetch-text.js
+node scraper/fetch-text.js    # PE_COOKIE 可寫在根目錄 .env，或照舊用環境變數帶
 
 # 想全部重抓（例如懷疑優惠內容有變動）→ 先清掉版本標記
 node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('./data/stores.raw.json','utf8'));Object.values(d).forEach(s=>delete s._t);fs.writeFileSync('./data/stores.raw.json',JSON.stringify(d,null,1));console.log('已重置，下次全量重抓')"
-PE_COOKIE='PHPSESSID=...' node scraper/fetch-text.js
+node scraper/fetch-text.js
 ```
 
 ### 步驟 3：附件轉圖
@@ -100,9 +100,8 @@ cd scraper && node convert.js && cd ..
 
 ### 步驟 4：上傳到資料庫
 ```bash
-cd server && SEED_KEY='<Cloud Run 的 JWT_SECRET>' node src/seed-remote.js && cd ..
+cd server && node src/seed-remote.js && cd ..    # SEED_KEY 自動讀 .env（專案根目錄）
 ```
-`SEED_KEY` 可從 `server/.env` 的 `JWT_SECRET` 取得（兩邊必須一致）。
 完成會印出 `資料庫現況: { stores: N, active: N, users: N }`。
 
 ### 步驟 5：若圖片有更新，重新部署前端
@@ -128,14 +127,13 @@ console.log({總數:v.length,缺折扣:v.filter(s=>!s.discount).length,
 
 ### 查看名單與啟用狀態
 ```bash
-cd server
-SEED_KEY='<JWT_SECRET>' node src/manage-users.js list
+cd server && node src/manage-users.js list    # SEED_KEY 自動讀 .env（專案根目錄）
 ```
 會列出每個人的工號、姓名、身分、是否已啟用、最後登入時間。
 
 ### 同事忘記密碼 → 重設
 ```bash
-SEED_KEY='<JWT_SECRET>' node src/manage-users.js reset 10001830
+cd server && node src/manage-users.js reset 10001830
 ```
 
 做了什麼：清除該工號的密碼，帳號回到「未啟用」狀態。
@@ -154,6 +152,26 @@ Database → Browse Collections → `pouchen_eats` → `users` → 用 `{ empNo:
 
 ---
 
+## 3.5 刷新餐飲類價位／評分（Google Places）
+
+```bash
+# 金鑰放在專案根目錄 .env（PLACES_KEY），腳本會自動讀取
+node scraper/places-enrich.js              # 增量（只補沒處理過的店）
+node scraper/places-enrich.js --refresh    # 全部刷新（含營業狀態；走 placeId 不會配錯）
+node scraper/places-verify.js              # 離線驗證配對品質
+cd server && node src/seed-remote.js && cd ..   # 上傳（SEED_KEY 自動讀 .env（專案根目錄））
+```
+
+- 只處理「食品餐飲」類；Google 上沒填價位的店抓不到（正常）。
+- 低信心配對會列在 `scraper/places-lowconf.log`，抽查發現配錯就刪掉該店的 `placeId` 欄位重跑。
+- 用量遠低於每月免費額度（$0）；金鑰只放環境變數，不要寫進檔案。
+- 建議跟每月資料更新一起跑（Google 條款建議 Places 快取不超過 30 天）。
+
+## 3.6 更新版本履歷
+
+編輯 `src/app/core/changelog.ts`，在陣列最前面加一筆（version/date/items），
+然後 `npm run build && firebase deploy --only hosting`。
+
 ## 4. 新增使用者
 
 編輯**專案根目錄**的 `users.csv`（格式 `工號,姓名[,role]`，`role` 填 `admin` 才有管理身分）：
@@ -171,14 +189,12 @@ Database → Browse Collections → `pouchen_eats` → `users` → 用 `{ empNo:
 
 ```bash
 cd ~/Documents/03_Highly_Confidentail/pouchen_eats/server
-SEED_KEY=$(grep '^JWT_SECRET=' .env | cut -d= -f2-) node src/seed-remote.js --users-only
+node src/seed-remote.js --users-only    # SEED_KEY 自動讀 .env（專案根目錄）
 ```
-
-（不想用 `grep` 讀 .env 的話，直接寫 `SEED_KEY='那串長亂數'` 也可以。）
 
 匯入後確認：
 ```bash
-SEED_KEY=$(grep '^JWT_SECRET=' .env | cut -d= -f2-) node src/manage-users.js list
+node src/manage-users.js list
 ```
 
 - 名單可以累加，重跑很安全：**已啟用的人密碼不會被重設**。
@@ -217,8 +233,7 @@ curl https://pouchen-eats-api-742235866384.asia-east1.run.app/api/ready    # 連
    ```bash
    # scripts/update.sh（可自行建立）
    set -e
-   : "${PE_COOKIE:?請先設定 PE_COOKIE}"
-   : "${SEED_KEY:?請先設定 SEED_KEY}"
+   : "${PE_COOKIE:?請先設定 PE_COOKIE（或寫在根目錄 .env）}"
    node scraper/fetch-text.js
    (cd scraper && node convert.js)
    (cd server && node src/seed-remote.js)

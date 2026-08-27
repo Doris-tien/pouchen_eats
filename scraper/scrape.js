@@ -13,6 +13,7 @@
  *
  * 特性：節流 2.5s+抖動、429 冷卻 90s 重試 3 次、可中斷續跑（_v:2 會跳過）
  */
+require('./env'); // 載入專案根目錄 .env
 const fs = require('fs');
 const path = require('path');
 

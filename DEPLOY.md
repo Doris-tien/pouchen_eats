@@ -29,7 +29,7 @@ gcloud services enable run.googleapis.com artifactregistry.googleapis.com cloudb
 gcloud services enable secretmanager.googleapis.com
 
 printf '%s' '<Atlas 連線字串，含新密碼>' | gcloud secrets create pe-mongodb-uri --data-file=-
-printf '%s' '<與 server/.env 相同的 JWT_SECRET>' | gcloud secrets create pe-jwt-secret --data-file=-
+printf '%s' '<與 .env（專案根目錄） 相同的 JWT_SECRET>' | gcloud secrets create pe-jwt-secret --data-file=-
 
 # 讓 Cloud Run 的服務帳戶能讀密鑰
 for S in pe-mongodb-uri pe-jwt-secret; do

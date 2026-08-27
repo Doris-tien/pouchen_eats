@@ -63,7 +63,12 @@ const VIEW_KEY = 'pe_view_mode';
       <div class="grid">
         @for (s of items(); track s.id) {
           <a class="card" [routerLink]="['/stores', s.id]">
-            <span class="cat">{{ s.category }}</span>
+            <div class="badges">
+              <span class="cat">{{ s.category }}</span>
+              @if (s.priceLevel) { <span class="price mono">{{ '$'.repeat(s.priceLevel) }}</span> }
+              @if (s.businessStatus === 'CLOSED_PERMANENTLY') { <span class="closed">永久歇業</span> }
+              @else if (s.businessStatus === 'CLOSED_TEMPORARILY') { <span class="paused">暫停營業</span> }
+            </div>
             <div class="name">{{ s.name }}</div>
             <div class="addr">{{ s.district }}｜{{ s.address }}</div>
             <div class="tel mono">{{ s.phone }}</div>
@@ -76,7 +81,11 @@ const VIEW_KEY = 'pe_view_mode';
           <a class="row" [routerLink]="['/stores', s.id]">
             <span class="cat">{{ s.category }}</span>
             <div class="mid">
-              <div class="name">{{ s.name }}</div>
+              <div class="name">{{ s.name }}
+                @if (s.priceLevel) { <span class="price mono">{{ '$'.repeat(s.priceLevel) }}</span> }
+                @if (s.businessStatus === 'CLOSED_PERMANENTLY') { <span class="closed">永久歇業</span> }
+                @else if (s.businessStatus === 'CLOSED_TEMPORARILY') { <span class="paused">暫停營業</span> }
+              </div>
               <div class="addr">{{ s.district }}｜{{ s.address }}</div>
             </div>
             <div class="tel mono">{{ s.phone }}</div>
@@ -163,6 +172,13 @@ const VIEW_KEY = 'pe_view_mode';
     .cat { display: inline-block; flex: 0 0 auto; font-size: 11.5px; padding: 3px 11px;
       border-radius: var(--radius-pill); border: 1px solid var(--accent-line);
       color: var(--accent-hover); background: rgba(77,159,255,.08); white-space: nowrap; }
+    .badges { display: flex; align-items: center; gap: 8px; }
+    .price { font-size: 11.5px; color: var(--amber); letter-spacing: 1px; }
+    /* 營業狀態徽章 */
+    .closed, .paused { display: inline-block; font-size: 11px; padding: 2px 9px;
+      border-radius: var(--radius-pill); white-space: nowrap; }
+    .closed { border: 1px solid rgba(255,107,107,.5); color: #FF8787; background: rgba(255,107,107,.1); }
+    .paused { border: 1px solid rgba(255,178,36,.5); color: var(--amber); background: rgba(255,178,36,.1); }
 
     .empty { margin-top: 60px; text-align: center; color: var(--muted); font-size: 14px; }
     .loading { text-align: center; color: var(--text-3); padding: 32px 0; font-size: 13.5px; }

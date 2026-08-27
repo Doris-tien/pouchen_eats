@@ -8,6 +8,22 @@
  *
  * 可用 SEED_API 覆寫 API 位址（預設為正式站的 Cloud Run）。
  */
+// 自動讀取專案根目錄 .env（免手動帶 SEED_KEY；已設定的環境變數優先）
+(function loadDotEnv() {
+  try {
+    const envFile = require('path').join(__dirname, '..', '..', '.env');
+    for (const line of require('fs').readFileSync(envFile, 'utf8').split('\n')) {
+      const t = line.trim();
+      if (!t || t.startsWith('#')) continue;
+      const i = t.indexOf('=');
+      if (i < 1) continue;
+      const k = t.slice(0, i).trim();
+      let v = t.slice(i + 1).trim().replace(/^["']|["']$/g, '');
+      if (!(k in process.env)) process.env[k] = v;
+    }
+    if (!process.env.SEED_KEY && process.env.JWT_SECRET) process.env.SEED_KEY = process.env.JWT_SECRET;
+  } catch { /* 沒有 .env 就照舊要求環境變數 */ }
+})();
 const API = process.env.SEED_API || 'https://pouchen-eats-api-742235866384.asia-east1.run.app';
 const KEY = process.env.SEED_KEY;
 const [cmd, arg] = process.argv.slice(2);

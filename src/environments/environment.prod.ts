@@ -8,4 +8,6 @@
 export const environment = {
   production: true,
   apiBase: 'https://pouchen-eats-api-742235866384.asia-east1.run.app',
+  // Maps Embed API 金鑰（本來就會公開於前端；以 HTTP referrer 限制保護，只能呼叫 Embed API）
+  mapsEmbedKey: 'AIzaSyCewgNP0BgYRaEzrU7LTwtxp0HCQX-EbrU',
 };

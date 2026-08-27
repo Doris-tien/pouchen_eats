@@ -24,6 +24,13 @@ async function importStores(db, raw) {
             website: s.website || '', contract, contractRaw: s.contract || '',
             discount: s.discount || '', description: s.description || '',
             attachments: s.att || [], images: s.images || [],
+            // Google Places 擴充欄位（places-enrich.js 產生；非餐飲類為 null/undefined）
+            placeId: s.placeId ?? null,
+            priceLevel: s.priceLevel ?? null,   // 1=$ … 4=$$$$
+            rating: s.rating ?? null,
+            ratingCount: s.ratingCount ?? null,
+            geo: s.geo ?? null,
+            businessStatus: s.businessStatus ?? null, // OPERATIONAL / CLOSED_TEMPORARILY / CLOSED_PERMANENTLY
             active: !contract || contract.to >= now,
             scrapedAt: now,
           },

@@ -37,7 +37,7 @@ cd server && MONGODB_URI='...' npm run seed
 
 ## 本機開發
 ```bash
-cd server && npm i && cp .env.example .env  # 填入 Atlas 連線
+cd server && npm i && cp ../.env.example ../.env  # 填入 Atlas 連線
 npm run dev   # http://localhost:8080/api/health
 ```
 

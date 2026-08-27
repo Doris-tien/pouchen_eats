@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth.service';
+import { CHANGELOG, CURRENT_VERSION } from '../../core/changelog';
 
 @Component({
   selector: 'app-login',
@@ -79,11 +80,31 @@ import { AuthService } from '../../core/auth.service';
           <p class="forgot">忘記密碼？請聯繫管理者協助重設</p>
         }
       </div>
+
+      <!-- 版本履歷：更新內容維護於 src/app/core/changelog.ts -->
+      <div class="changelog">
+        <div class="cl-head">
+          <span class="cl-tag">版本履歷 / CHANGELOG</span>
+          <span class="cl-cur mono">{{ currentVersion }}</span>
+        </div>
+        @for (e of changelog; track e.version) {
+          <div class="cl-entry">
+            <div class="cl-ver">
+              <span class="mono v">{{ e.version }}</span>
+              <span class="mono d">{{ e.date }}</span>
+            </div>
+            <ul>
+              @for (it of e.items; track it) { <li>{{ it }}</li> }
+            </ul>
+          </div>
+        }
+      </div>
     </div>
   `,
   styles: `
     /* 網格 + 頂部藍光的深色背景 */
-    .wrap { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px;
+    .wrap { min-height: 100dvh; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 22px; padding: 24px;
       background-image:
         radial-gradient(ellipse 900px 500px at 50% -10%, rgba(77,159,255,.07), transparent),
         linear-gradient(rgba(77,159,255,.035) 1px, transparent 1px),
@@ -125,11 +146,27 @@ import { AuthService } from '../../core/auth.service';
     .hint { margin: 0; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.6; }
     .switch { margin: 16px 0 0; text-align: center; font-size: 13.5px; }
     .forgot { margin: 10px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
+
+    /* 版本履歷 */
+    .changelog { width: 100%; max-width: 420px; background: rgba(17,21,29,.6);
+      border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px 8px; }
+    .cl-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .cl-tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 2px; color: var(--amber); }
+    .cl-cur { font-size: 11px; color: var(--text-3); }
+    .cl-entry { padding: 10px 0; border-top: 1px solid var(--hairline); }
+    .cl-ver { display: flex; align-items: baseline; gap: 10px; }
+    .cl-ver .v { font-size: 12.5px; color: var(--accent); font-weight: 600; }
+    .cl-ver .d { font-size: 11px; color: var(--muted); }
+    .cl-entry ul { margin: 7px 0 4px; padding-left: 18px; }
+    .cl-entry li { font-size: 12.5px; color: var(--text-3); line-height: 1.8; }
   `,
 })
 export class LoginComponent {
   private auth = inject(AuthService);
   private router = inject(Router);
+
+  readonly changelog = CHANGELOG;
+  readonly currentVersion = CURRENT_VERSION;
 
   empNo = '';
   password = '';

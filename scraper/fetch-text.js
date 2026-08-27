@@ -9,6 +9,7 @@
  * 用法：PE_COOKIE='PHPSESSID=xxx' node scraper/fetch-text.js
  * 可中斷續跑（_t:3 標記）。
  */
+require('./env'); // 載入專案根目錄 .env
 const fs = require('fs');
 const path = require('path');
 
