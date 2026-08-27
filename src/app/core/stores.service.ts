@@ -34,6 +34,12 @@ export class StoresService {
     return this.http.get<StoreListResponse>(`${API}/api/stores`, { params });
   }
 
+  /** 依 id 清單抓店家（喜愛清單頁用；後端一次最多 300 筆、不分頁） */
+  byIds(ids: string[]): Observable<StoreListResponse> {
+    const params = new HttpParams().set('ids', ids.join(','));
+    return this.http.get<StoreListResponse>(`${API}/api/stores`, { params });
+  }
+
   get(id: string): Observable<Store> {
     return this.http.get<Store>(`${API}/api/stores/${id}`);
   }

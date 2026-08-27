@@ -27,6 +27,7 @@ async function importStores(db, raw) {
             // Google Places 擴充欄位（places-enrich.js 產生；非餐飲類為 null/undefined）
             placeId: s.placeId ?? null,
             priceLevel: s.priceLevel ?? null,   // 1=$ … 4=$$$$
+            priceRange: s.priceRange ?? null,   // { start, end }（TWD；end 為 null 表示「以上」）
             rating: s.rating ?? null,
             ratingCount: s.ratingCount ?? null,
             geo: s.geo ?? null,

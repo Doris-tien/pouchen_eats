@@ -102,14 +102,15 @@ import { CHANGELOG, CURRENT_VERSION } from '../../core/changelog';
     </div>
   `,
   styles: `
-    /* 網格 + 頂部藍光的深色背景 */
-    .wrap { min-height: 100dvh; display: flex; flex-direction: column; align-items: center;
-      justify-content: center; gap: 22px; padding: 24px;
+    /* 網格 + 頂部藍光的深色背景。桌機：登入卡＋版本履歷左右並排；窄螢幕（手機/平板直向）改直排 */
+    .wrap { min-height: 100dvh; display: flex; flex-direction: row; align-items: center;
+      justify-content: center; gap: 36px; padding: 24px;
       background-image:
         radial-gradient(ellipse 900px 500px at 50% -10%, rgba(77,159,255,.07), transparent),
         linear-gradient(rgba(77,159,255,.035) 1px, transparent 1px),
         linear-gradient(90deg, rgba(77,159,255,.035) 1px, transparent 1px);
       background-size: auto, 48px 48px, 48px 48px; }
+    @media (max-width: 900px) { .wrap { flex-direction: column; gap: 22px; } }
 
     .card { position: relative; width: 100%; max-width: 420px;
       background: rgba(17,21,29,.92); border: 1px solid rgba(148,163,184,.14);
@@ -147,9 +148,11 @@ import { CHANGELOG, CURRENT_VERSION } from '../../core/changelog';
     .switch { margin: 16px 0 0; text-align: center; font-size: 13.5px; }
     .forgot { margin: 10px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
 
-    /* 版本履歷 */
-    .changelog { width: 100%; max-width: 420px; background: rgba(17,21,29,.6);
-      border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px 8px; }
+    /* 版本履歷：桌機在右側、與登入卡等高並限制高度（內容多時自己捲）；窄螢幕移到卡片下方 */
+    .changelog { width: 100%; max-width: 460px; background: rgba(17,21,29,.6);
+      border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px 8px;
+      max-height: min(560px, 78dvh); overflow-y: auto; }
+    @media (max-width: 900px) { .changelog { max-width: 420px; max-height: none; overflow: visible; } }
     .cl-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
     .cl-tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 2px; color: var(--amber); }
     .cl-cur { font-size: 11px; color: var(--text-3); }

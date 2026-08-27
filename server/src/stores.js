@@ -27,13 +27,19 @@ router.get('/', ah(async (req, res) => {
   if (district) q.district = district;
   const kwc = keywordClause(keyword);
   if (kwc) Object.assign(q, kwc);
+
+  // ids=1,2,3 —— 指定店家清單（喜愛清單頁用），一次最多 300、不分頁
+  const ids = String(req.query.ids || '').split(',').map(s => s.trim()).filter(s => /^\d{1,12}$/.test(s)).slice(0, 300);
+  if (ids.length) q.id = { $in: ids };
+  const effLimit = ids.length ? ids.length : limit;
+
   const col = db.collection('stores');
   const [items, total] = await Promise.all([
     col.find(q).project({ _id: 0, discount: 0, description: 0 })
-      .sort({ name: 1 }).skip((page - 1) * limit).limit(limit).toArray(),
+      .sort({ name: 1 }).skip(ids.length ? 0 : (page - 1) * limit).limit(effLimit).toArray(),
     col.countDocuments(q),
   ]);
-  res.json({ items, total, page, pages: Math.ceil(total / limit) });
+  res.json({ items, total, page, pages: Math.ceil(total / effLimit) });
 }));
 
 // GET /api/stores/meta?category=&district=&keyword= —— 連動計數（faceted）

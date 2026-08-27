@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const { router: authRouter, requireAuth } = require('./auth');
 const storesRouter = require('./stores');
+const favoritesRouter = require('./favorites');
 const adminRouter = require('./admin');
 const { isDbDown } = require('./util');
 
@@ -40,6 +41,7 @@ app.get('/api/ready', async (req, res) => {
 
 app.use('/api/auth', authRouter);
 app.use('/api/stores', requireAuth, storesRouter);
+app.use('/api/favorites', requireAuth, favoritesRouter);
 
 app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 app.use((err, req, res, next) => {

@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ListStateService } from './list-state.service';
+import { FavoritesService } from './favorites.service';
 
 const TOKEN_KEY = 'pe_token';
 const NAME_KEY = 'pe_name';
@@ -22,6 +23,7 @@ export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
   private listState = inject(ListStateService);
+  private favorites = inject(FavoritesService);
 
   readonly userName = signal<string>(localStorage.getItem(NAME_KEY) || '');
 
@@ -70,6 +72,7 @@ export class AuthService {
     localStorage.removeItem(PWD_KEY); // 主動登出時清掉記住的密碼（工號保留，方便下次輸入）
     this.userName.set('');
     this.listState.clear(); // 清掉列表快照，避免換人登入看到上一位的狀態
+    this.favorites.clear(); // 清掉收藏快取，避免換人登入看到上一位的收藏
     this.router.navigateByUrl('/login');
   }
 }

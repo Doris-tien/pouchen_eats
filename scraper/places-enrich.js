@@ -41,7 +41,7 @@ async function textSearch(store) {
     headers: {
       'Content-Type': 'application/json',
       'X-Goog-Api-Key': KEY,
-      'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.priceLevel,places.rating,places.userRatingCount,places.location,places.businessStatus',
+      'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.priceLevel,places.priceRange,places.rating,places.userRatingCount,places.location,places.businessStatus',
     },
     body: JSON.stringify({
       textQuery: `${store.name} ${store.address}`,
@@ -59,7 +59,7 @@ async function placeDetails(placeId) {
   const r = await fetch(`https://places.googleapis.com/v1/places/${placeId}`, {
     headers: {
       'X-Goog-Api-Key': KEY,
-      'X-Goog-FieldMask': 'id,priceLevel,rating,userRatingCount,location,businessStatus',
+      'X-Goog-FieldMask': 'id,priceLevel,priceRange,rating,userRatingCount,location,businessStatus',
     },
   });
   if (r.status === 404) return null; // 地點已消失
@@ -80,9 +80,16 @@ function matchConfidence(store, place) {
   return score; // 0-4；>=2 視為可信
 }
 
+// Google Money 物件 → 整數（TWD 直接取 units；nanos 忽略，價位區間不會有小數）
+const money = m => (m && m.units != null ? Number(m.units) : null);
+
 function apply(store, p, { fromSearch }) {
   store.placeId = p.id;
   store.priceLevel = PRICE_MAP[p.priceLevel] ?? null;
+  // 實際金額區間（例：$100–200）；endPrice 缺 = 「$X 以上」；Google 沒填則為 null
+  store.priceRange = p.priceRange
+    ? { start: money(p.priceRange.startPrice), end: money(p.priceRange.endPrice) }
+    : null;
   store.rating = p.rating ?? null;
   store.ratingCount = p.userRatingCount ?? null;
   if (p.location) store.geo = { lat: p.location.latitude, lng: p.location.longitude };
@@ -178,6 +185,7 @@ async function setMode(storeId, placeId) {
   fs.writeFileSync(DATA, JSON.stringify(stores, null, 1));
 
   const priced = food.filter(s => s.priceLevel).length;
+  const ranged = food.filter(s => s.priceRange && s.priceRange.start != null).length;
   const closed = food.filter(s => s.businessStatus && s.businessStatus !== 'OPERATIONAL');
   if (closed.length) {
     console.log(`\n⚠ 非正常營業 ${closed.length} 家：`);
@@ -185,6 +193,7 @@ async function setMode(storeId, placeId) {
   }
   console.log(`\n完成：配對 ${ok}、無結果 ${noResult}、失敗 ${fail}`);
   console.log(`有價位資訊：${priced}/${food.length} 家（Google 上沒填價位的店抓不到，屬正常）`);
+  console.log(`有金額區間：${ranged}/${food.length} 家（無區間者前端退回顯示平價/中等等文字標籤）`);
   if (lowConf.length) {
     console.log(`\n⚠ 低信心配對 ${lowConf.length} 家（建議人工抽查，配錯就把該店的 placeId 欄位刪掉重跑）：`);
     lowConf.forEach(x => console.log('  ' + x));

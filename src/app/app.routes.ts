@@ -9,6 +9,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/store-list/store-list.component').then(m => m.StoreListComponent),
   },
   {
+    path: 'favorites',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/favorites/favorites.component').then(m => m.FavoritesComponent),
+  },
+  {
+    path: 'roulette',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/roulette/roulette.component').then(m => m.RouletteComponent),
+  },
+  {
     path: 'stores/:id',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/store-detail/store-detail.component').then(m => m.StoreDetailComponent),

@@ -2,7 +2,7 @@ import { Component, HostListener, inject, input, signal } from '@angular/core';
 import { Location } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { StoresService } from '../../core/stores.service';
-import { Store } from '../../core/types';
+import { Store, priceLabel } from '../../core/types';
 import { environment } from '../../../environments/environment';
 
 @Component({
@@ -15,8 +15,8 @@ import { environment } from '../../../environments/environment';
       <article>
         <div class="headrow">
           <span class="cat">{{ s.category }}</span>
-          @if (s.priceLevel) {
-            <span class="price mono" title="Google 地圖上的價位等級">{{ priceText(s.priceLevel) }}</span>
+          @if (priceOf(s); as p) {
+            <span class="price mono" title="Google 地圖上的平均消費（每人）">{{ p }}</span>
           }
           @if (s.rating) {
             <span class="rating mono" title="Google 地圖評分">★ {{ s.rating }}<span class="rc">({{ s.ratingCount }})</span></span>
@@ -242,10 +242,8 @@ export class StoreDetailComponent {
     this.mapUrlSafe.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
   }
 
-  /** 價位等級 → $ 符號 */
-  priceText(level: number): string {
-    return '$'.repeat(Math.min(Math.max(level, 1), 4));
-  }
+  /** 價位顯示：實際金額區間（$100–200）優先，否則文字標籤 */
+  priceOf = priceLabel;
 
   ngOnDestroy(): void {
     document.body.style.overflow = ''; // 保險：離開頁面時確保捲動解鎖

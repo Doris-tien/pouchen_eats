@@ -4,7 +4,8 @@ import { RouterLink } from '@angular/router';
 import { Subject, debounceTime } from 'rxjs';
 import { StoresService } from '../../core/stores.service';
 import { ListStateService } from '../../core/list-state.service';
-import { Meta, StoreListItem } from '../../core/types';
+import { FavoritesService } from '../../core/favorites.service';
+import { Meta, StoreListItem, priceLabel } from '../../core/types';
 
 const VIEW_KEY = 'pe_view_mode';
 
@@ -65,10 +66,18 @@ const VIEW_KEY = 'pe_view_mode';
           <a class="card" [routerLink]="['/stores', s.id]">
             <div class="badges">
               <span class="cat">{{ s.category }}</span>
-              @if (s.priceLevel) { <span class="price mono">{{ '$'.repeat(s.priceLevel) }}</span> }
+              @if (priceOf(s); as p) { <span class="price mono">{{ p }}</span> }
               @if (s.businessStatus === 'CLOSED_PERMANENTLY') { <span class="closed">永久歇業</span> }
               @else if (s.businessStatus === 'CLOSED_TEMPORARILY') { <span class="paused">暫停營業</span> }
             </div>
+            <button class="star" [class.on]="favs.isFav(s.id)" (click)="onStar($event, s.id)"
+                    [attr.aria-label]="favs.isFav(s.id) ? '取消收藏' : '加入收藏'"
+                    [title]="favs.isFav(s.id) ? '取消收藏' : '加入收藏'">
+              <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"
+                   stroke-linejoin="round" [attr.fill]="favs.isFav(s.id) ? 'currentColor' : 'none'">
+                <path d="M12 2.6l2.9 6 6.6.9-4.8 4.5 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z" />
+              </svg>
+            </button>
             <div class="name">{{ s.name }}</div>
             <div class="addr">{{ s.district }}｜{{ s.address }}</div>
             <div class="tel mono">{{ s.phone }}</div>
@@ -82,13 +91,21 @@ const VIEW_KEY = 'pe_view_mode';
             <span class="cat">{{ s.category }}</span>
             <div class="mid">
               <div class="name">{{ s.name }}
-                @if (s.priceLevel) { <span class="price mono">{{ '$'.repeat(s.priceLevel) }}</span> }
+                @if (priceOf(s); as p) { <span class="price mono">{{ p }}</span> }
                 @if (s.businessStatus === 'CLOSED_PERMANENTLY') { <span class="closed">永久歇業</span> }
                 @else if (s.businessStatus === 'CLOSED_TEMPORARILY') { <span class="paused">暫停營業</span> }
               </div>
               <div class="addr">{{ s.district }}｜{{ s.address }}</div>
             </div>
             <div class="tel mono">{{ s.phone }}</div>
+            <button class="star inrow" [class.on]="favs.isFav(s.id)" (click)="onStar($event, s.id)"
+                    [attr.aria-label]="favs.isFav(s.id) ? '取消收藏' : '加入收藏'"
+                    [title]="favs.isFav(s.id) ? '取消收藏' : '加入收藏'">
+              <svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"
+                   stroke-linejoin="round" [attr.fill]="favs.isFav(s.id) ? 'currentColor' : 'none'">
+                <path d="M12 2.6l2.9 6 6.6.9-4.8 4.5 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z" />
+              </svg>
+            </button>
           </a>
         }
       </div>
@@ -145,12 +162,14 @@ const VIEW_KEY = 'pe_view_mode';
     .grid { margin-top: 22px; display: grid; gap: 16px;
       grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
     @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
-    .card { display: block; background: var(--panel); border: 1px solid var(--border);
+    .card { position: relative; display: block; background: var(--panel); border: 1px solid var(--border);
       border-radius: var(--radius-card); padding: 20px; text-decoration: none; color: inherit;
       transition: border-color .15s, box-shadow .15s, transform .15s; }
     .card:hover { border-color: rgba(77,159,255,.6);
       box-shadow: 0 0 0 1px rgba(77,159,255,.25), 0 10px 34px rgb(0 0 0 / 45%); transform: translateY(-2px); }
-    .card .name { margin-top: 11px; font-size: 16.5px; font-weight: 700; line-height: 1.4; }
+    .card .name { margin-top: 11px; font-size: 16.5px; font-weight: 700; line-height: 1.4;
+      padding-right: 34px; /* 避開右上角星號 */ }
+    .card .badges { padding-right: 34px; }
     .card .addr { margin-top: 7px; font-size: 13px; color: var(--text-3); line-height: 1.6; }
     .card .tel { margin-top: 7px; font-size: 12.5px; color: #67718A; }
 
@@ -180,6 +199,16 @@ const VIEW_KEY = 'pe_view_mode';
     .closed { border: 1px solid rgba(255,107,107,.5); color: #FF8787; background: rgba(255,107,107,.1); }
     .paused { border: 1px solid rgba(255,178,36,.5); color: var(--amber); background: rgba(255,178,36,.1); }
 
+    /* 收藏星號 */
+    .star { display: grid; place-items: center; width: 34px; height: 34px; padding: 0;
+      border: none; background: transparent; color: #67718A; cursor: pointer;
+      border-radius: var(--radius-pill); transition: color .15s, transform .1s; }
+    .star:hover { color: var(--amber); }
+    .star:active { transform: scale(.85); }
+    .star.on { color: var(--amber); }
+    .card .star { position: absolute; top: 14px; right: 12px; }
+    .star.inrow { flex: 0 0 auto; margin-left: 2px; }
+
     .empty { margin-top: 60px; text-align: center; color: var(--muted); font-size: 14px; }
     .loading { text-align: center; color: var(--text-3); padding: 32px 0; font-size: 13.5px; }
     .more { display: block; margin: 24px auto 0; padding: 11px 26px; border-radius: 9px;
@@ -191,6 +220,7 @@ const VIEW_KEY = 'pe_view_mode';
 })
 export class StoreListComponent implements AfterViewInit, OnDestroy {
   readonly stores = inject(StoresService);
+  readonly favs = inject(FavoritesService);
   private listState = inject(ListStateService);
 
   items = signal<StoreListItem[]>([]);
@@ -214,6 +244,7 @@ export class StoreListComponent implements AfterViewInit, OnDestroy {
   @ViewChild('sentinel') sentinel?: ElementRef<HTMLElement>;
 
   constructor() {
+    this.favs.load(); // 載入收藏清單（只會向後端拿一次）
     this.kw$.pipe(debounceTime(300)).subscribe(() => { this.reload(); this.loadMeta(); });
 
     // 從明細頁返回時，還原上次的卡片、篩選與捲動位置
@@ -294,6 +325,16 @@ export class StoreListComponent implements AfterViewInit, OnDestroy {
       category: this.category(), district: this.district(), keyword: this.keyword(),
       scrollY: this.lastScrollY,
     });
+  }
+
+  /** 價位顯示：實際金額區間優先，否則文字標籤 */
+  priceOf = priceLabel;
+
+  /** 星號在 <a> 內：擋掉導覽與冒泡，只切收藏狀態 */
+  onStar(e: Event, id: string): void {
+    e.preventDefault();
+    e.stopPropagation();
+    this.favs.toggle(id);
   }
 
   onKeyword(v: string): void { this.keyword.set(v); this.kw$.next(v); }
