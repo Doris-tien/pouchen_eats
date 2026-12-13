@@ -24,7 +24,7 @@
     if (!process.env.SEED_KEY && process.env.JWT_SECRET) process.env.SEED_KEY = process.env.JWT_SECRET;
   } catch { /* 沒有 .env 就照舊要求環境變數 */ }
 })();
-const API = process.env.SEED_API || 'https://pouchen-eats-api-742235866384.asia-east1.run.app';
+const API = process.env.SEED_API || 'https://pouchen-eats-api-311379965756.asia-east1.run.app';
 const KEY = process.env.SEED_KEY;
 const [cmd, arg] = process.argv.slice(2);
 

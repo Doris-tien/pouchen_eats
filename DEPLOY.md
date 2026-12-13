@@ -2,12 +2,12 @@
 
 **架構**
 - 前端：Firebase Hosting，專案 `pouchen-eats` → https://pouchen-eats.web.app
-- 後端：Cloud Run，**另一個專案** `pouchen-eats-api`（專案編號 742235866384，帳單綁在這個）
+- 後端：Cloud Run，**同一個專案** `pouchen-eats`（專案編號 311379965756，帳單綁在這個），服務名稱 `pouchen-eats-api`
 - 資料庫：MongoDB Atlas M0
 
-> 為什麼分兩個專案：Google 帳號「可啟用計費的專案數量」已達上限，`pouchen-eats` 無法綁帳單。
-> 因此後端部署在已綁帳單的 `pouchen-eats-api`。Firebase Hosting 的 rewrite **不支援跨專案**，
-> 所以前端直接打 Cloud Run 網址，跨網域由 server 的 CORS（放行 `*.web.app` / `*.firebaseapp.com`）處理。
+> 2026-12-13 已把後端從舊的 `pouchen-eats-api` 專案合併到 `pouchen-eats`（舊專案已解除帳單、不再使用）。
+> 前端目前仍直接打 Cloud Run 網址，跨網域由 server 的 CORS（放行 `*.web.app` / `*.firebaseapp.com`）處理。
+> Maps Embed 與 Places 的 API 金鑰也改建在 `pouchen-eats` 專案。
 
 ---
 
@@ -20,7 +20,7 @@ Atlas → Security → **Network Access** → **+ ADD IP ADDRESS** → **ALLOW A
 ### A2. 指向正確專案 + 啟用 API
 ```bash
 gcloud auth login
-gcloud config set project pouchen-eats-api        # ← 重點：是 -api 這個專案
+gcloud config set project pouchen-eats            # ← 前後端都在這個專案
 gcloud services enable run.googleapis.com artifactregistry.googleapis.com cloudbuild.googleapis.com
 ```
 
@@ -34,7 +34,7 @@ printf '%s' '<與 .env（專案根目錄） 相同的 JWT_SECRET>' | gcloud secr
 # 讓 Cloud Run 的服務帳戶能讀密鑰
 for S in pe-mongodb-uri pe-jwt-secret; do
   gcloud secrets add-iam-policy-binding $S \
-    --member="serviceAccount:742235866384-compute@developer.gserviceaccount.com" \
+    --member="serviceAccount:311379965756-compute@developer.gserviceaccount.com" \
     --role=roles/secretmanager.secretAccessor
 done
 ```
@@ -50,7 +50,7 @@ done
 cd ~/Documents/03_Highly_Confidentail/pouchen_eats
 gcloud run deploy pouchen-eats-api \
   --source server \
-  --project pouchen-eats-api \
+  --project pouchen-eats \
   --region asia-east1 \
   --allow-unauthenticated \
   --min-instances 0 --max-instances 1 \
@@ -60,7 +60,7 @@ gcloud run deploy pouchen-eats-api \
 ```
 
 **部署完成後**，指令會印出 Service URL。核對它是否等於
-`https://pouchen-eats-api-742235866384.asia-east1.run.app`
+`https://pouchen-eats-api-311379965756.asia-east1.run.app`
 - 一樣 → 什麼都不用改。
 - 不一樣 → 把實際網址填進這三個檔案：
   - `src/environments/environment.prod.ts` 的 `apiBase`

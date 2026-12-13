@@ -3,5 +3,5 @@ export const environment = {
   production: false,
   apiBase: '',
   // Maps Embed API 金鑰（referrer 限制需包含 http://localhost:4200/*）
-  mapsEmbedKey: 'AIzaSyCewgNP0BgYRaEzrU7LTwtxp0HCQX-EbrU',
+  mapsEmbedKey: 'AIzaSyAyJN-P5j6fsinP6Gfm7lUtv5sjy1bYB48',
 };

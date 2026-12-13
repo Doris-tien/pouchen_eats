@@ -13,7 +13,7 @@ app.set('trust proxy', 1); // Cloud Run / Render 前有 proxy
 app.use('/api/admin', express.json({ limit: '5mb' }), adminRouter);
 app.use(express.json({ limit: '100kb' }));
 
-// 前端在 Firebase Hosting（pouchen-eats）、後端在 Cloud Run（pouchen-eats-api）＝跨網域
+// 前端在 Firebase Hosting、後端在 Cloud Run（同在 pouchen-eats 專案，但網域不同）＝跨網域
 // → 放行 localhost + *.web.app / *.firebaseapp.com + CORS_ORIGINS 自訂白名單
 const allowed = (process.env.CORS_ORIGINS || 'http://localhost:4200').split(',').filter(Boolean);
 app.use(cors({

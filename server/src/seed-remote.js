@@ -31,7 +31,7 @@ const path = require('path');
 const args = process.argv.slice(2);
 const USERS_ONLY = args.includes('--users-only');
 const API = args.find(a => a.startsWith('http')) || process.env.SEED_API
-  || 'https://pouchen-eats-api-742235866384.asia-east1.run.app';
+  || 'https://pouchen-eats-api-311379965756.asia-east1.run.app';
 const KEY = process.env.SEED_KEY;
 if (!KEY) { console.error('請設定 SEED_KEY（= Cloud Run 上的 JWT_SECRET）'); process.exit(1); }
 

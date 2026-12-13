@@ -217,8 +217,8 @@ node src/manage-users.js list
 
 ### 健康檢查端點
 ```bash
-curl https://pouchen-eats-api-742235866384.asia-east1.run.app/api/health   # 服務活著（不碰 DB）
-curl https://pouchen-eats-api-742235866384.asia-east1.run.app/api/ready    # 連 DB 也通才回 ok
+curl https://pouchen-eats-api-311379965756.asia-east1.run.app/api/health   # 服務活著（不碰 DB）
+curl https://pouchen-eats-api-311379965756.asia-east1.run.app/api/ready    # 連 DB 也通才回 ok
 ```
 
 ---
