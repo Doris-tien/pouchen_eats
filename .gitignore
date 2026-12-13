@@ -6,3 +6,4 @@ data/stores.raw.json
 .DS_Store
 dist/
 .firebase/
+.angular/cache/
